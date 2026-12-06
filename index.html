@@ -141,10 +141,10 @@ section[data-fold].folded>:first-child h2,section[data-fold].folded>h2{margin-bo
 .odds{margin:4px 0 14px;padding:10px 12px;border:1px solid var(--accent-line);border-radius:8px;background:var(--accent-soft)}
 .odds strong{font-size:13px}.odds .odds-num{font-weight:800;color:#6a3410}
 .odds p{margin:4px 0 8px}.odds .chip{background:#fff}
-.goal-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line,#e4ddd0);border-radius:10px;background:var(--paper)}
-.goal-pick label{font-weight:700}
-.goal-pick select{min-width:240px;max-width:100%}
-.goal-pick .muted{flex-basis:100%}
+.goal-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px;padding:14px 16px;border:2px solid var(--accent);border-left-width:6px;border-radius:12px;background:#fff3e8}
+.goal-pick label{font-weight:800;font-size:16px;color:var(--accent)}
+.goal-pick select{min-width:220px;max-width:100%;font-size:16px;font-weight:700;padding:8px 12px;border:2px solid var(--accent);border-radius:8px;background:#fff;cursor:pointer}
+.goal-pick .muted{flex-basis:100%;font-size:13px;color:#7a5a3c}
 .unused-tag{font-size:11.5px;color:#9a5b00;font-weight:600;margin-left:6px}
 .gem-summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fbf8f2}
 .gem-stat{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:#fff;border:1px solid var(--line);border-radius:6px;font-size:13px}
@@ -245,7 +245,7 @@ section[data-fold].folded>:first-child h2,section[data-fold].folded>h2{margin-bo
 <div class="col">
 <section class="card" id="solution" data-fold="best">
 <div class="row spread"><h2>최적 조합 · Best Set</h2><button id="solve" class="primary">조합 계산</button></div>
-<div class="goal-pick"><label for="goalPick">목표 세트</label><select id="goalPick"></select><span id="goalPickInfo" class="muted compact"></span></div>
+<div class="goal-pick"><label for="goalPick">🎯 목표 세트</label><select id="goalPick"></select><span id="goalPickInfo" class="muted compact"></span></div>
 <div id="result" aria-live="polite"></div>
 </section>
 <section class="card" id="myGoals" data-fold="goals">
@@ -278,8 +278,8 @@ const jobs = {warrior:1,mage:1,bowman:1,thief:1,pirate:1};
 const OLD_GOAL = {leap:3,white:3,registry:3,atk:3,...jobs,crit:1};
 // 기본 제공 목표 세트 (편집·삭제 불가). 최적 조합 카드에서 고를 수 있음
 const BUILTIN_GOALS = [
- {id:'b-six',name:'6스킬 × 3줄 (현재 추천)',note:'차원 도약·화이트 홀·레지스트리·공마·크뎀·데미지를 각 3줄',goal:{leap:3,white:3,registry:3,atk:3,crit:3,damage:3}},
- {id:'b-old',name:'4스킬 × 3줄 + 직업 5 + 크뎀 1 (이전)',note:'차원 도약·화이트 홀·레지스트리·공마 각 3줄, 직업 5종 1줄씩, 크뎀 1줄',goal:OLD_GOAL}
+ {id:'b-six',name:'A. 333333 세트',note:'차원 도약·화이트 홀·레지스트리·공마·크뎀·데미지를 각 3줄',goal:{leap:3,white:3,registry:3,atk:3,crit:3,damage:3}},
+ {id:'b-old',name:'B. 333311111 세트',note:'차원 도약·화이트 홀·레지스트리·공마 각 3줄, 직업 5종 1줄씩, 크뎀 1줄',goal:OLD_GOAL}
 ];
 const defaultGoal = BUILTIN_GOALS[0].goal;
 const $ = id => document.getElementById(id);
