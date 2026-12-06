@@ -141,10 +141,21 @@ section[data-fold].folded>:first-child h2,section[data-fold].folded>h2{margin-bo
 .odds{margin:4px 0 14px;padding:10px 12px;border:1px solid var(--accent-line);border-radius:8px;background:var(--accent-soft)}
 .odds strong{font-size:13px}.odds .odds-num{font-weight:800;color:#6a3410}
 .odds p{margin:4px 0 8px}.odds .chip{background:#fff}
-.goal-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px;padding:14px 16px;border:2px solid var(--accent);border-left-width:6px;border-radius:12px;background:#fff3e8}
-.goal-pick label{font-weight:800;font-size:16px;color:var(--accent)}
-.goal-pick select{min-width:220px;max-width:100%;font-size:16px;font-weight:700;padding:8px 12px;border:2px solid var(--accent);border-radius:8px;background:#fff;cursor:pointer}
-.goal-pick .muted{flex-basis:100%;font-size:13px;color:#7a5a3c}
+.goal-pick{margin:4px 0 16px}
+.goal-pick .gp-label{display:block;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.02em;margin-bottom:6px}
+.gp-seg{display:flex;flex-wrap:wrap;gap:6px}
+.gp-seg button{flex:1 1 140px;padding:10px 12px;border-radius:10px;border:1.5px solid #ddd3c3;background:#fff;font-weight:700;font-size:14.5px;text-align:left;cursor:pointer;color:inherit;line-height:1.25}
+.gp-seg button small{display:block;font-weight:500;font-size:11.5px;color:var(--muted);margin-top:2px}
+.gp-seg button:hover{border-color:var(--accent)}
+.gp-seg button[aria-pressed="true"]{border-color:var(--accent);background:#fff3e8;box-shadow:inset 0 0 0 1px var(--accent)}
+.gp-seg button[aria-pressed="true"]::before{content:'✓ ';color:var(--accent)}
+.gp-skills{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.gp-skills span{font-size:12px;padding:2px 8px;border-radius:999px;background:#f1ece3;color:#4a4339}
+.gp-skills span b{color:var(--accent);margin-left:3px}
+.gp-note{font-size:11.5px;color:var(--muted);margin-top:6px}
+#solution>.row:first-child{flex-wrap:nowrap;gap:8px}
+#solution #solve{margin-left:auto;font-size:12.5px;padding:5px 12px}
+#solution>.row:first-child .fold-btn{margin-left:0}
 .unused-tag{font-size:11.5px;color:#9a5b00;font-weight:600;margin-left:6px}
 .gem-summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fbf8f2}
 .gem-stat{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:#fff;border:1px solid var(--line);border-radius:6px;font-size:13px}
@@ -199,14 +210,6 @@ section[data-fold].folded>:first-child h2,section[data-fold].folded>h2{margin-bo
 </details>
 <p id="captureStatus" class="compact muted" role="status">이미지를 붙여넣어도 됩니다. 처음 인식할 때 인터넷이 필요합니다.</p>
 <details id="scanLogBox" class="compact" open hidden><summary>스캔 기록 <span id="scanCount" class="muted"></span></summary><ol id="scanLog" style="margin:4px 0 8px;padding-left:20px;max-height:180px;overflow:auto"></ol></details>
-<div class="sub-head">인벤토리 O/X 표시 <span class="muted compact">인벤토리를 한 번 찍어 두면 스캔한 장비 칸에 남김/분해가 표시돼요</span></div>
-<div class="row compact" style="margin-top:6px"><button id="invShot" disabled>인벤토리 찍기</button><button id="invXOnly" hidden>분해할 칸만 보기</button><button id="invClear" hidden>O/X 지우기</button><button id="invRemove" hidden>인벤토리 삭제</button><span id="invStatus" class="muted"></span></div>
-<div id="invSetup" hidden>
-<p class="compact muted">장비 칸 영역(맨 왼쪽 위 칸의 왼쪽 위 모서리 ~ 맨 오른쪽 아래 칸의 오른쪽 아래 모서리)을 드래그하고, 가로·세로 칸 수를 맞춰 격자가 칸과 겹치면 저장하세요. 찍을 때 마우스는 인벤토리 밖에 두세요.</p>
-<canvas id="invCanvas"></canvas>
-<div class="row compact" style="margin-top:6px"><label>가로 칸 <input id="invCols" type="number" min="1" max="40" value="4" style="width:60px"></label><label>세로 칸 <input id="invRows" type="number" min="1" max="40" value="8" style="width:60px"></label><button id="invSave" class="primary">저장</button><button id="invCancel">취소</button></div>
-</div>
-<div id="invView" hidden><canvas id="invMap" style="display:block;max-width:100%"></canvas><p id="invXList" class="compact" style="color:#b4322a;font-weight:700"></p><p id="invHelp" class="compact muted">O = 남김 · X = 분해 · ? = 소켓 확인 필요. 칸을 클릭하면 O → X → 비움 순으로 바꿀 수 있어요.</p></div>
 <div id="captureReview" hidden>
 <div class="capture-preview"><canvas id="captureCanvas" aria-label="캡처 이미지. 드래그해서 인식 영역 선택"></canvas><div id="captureRegion" hidden></div></div>
 <p class="muted compact">인식이 잘 안 되면 이미지에서 왼쪽 툴팁만 드래그한 뒤 다시 읽으세요.</p>
@@ -244,8 +247,8 @@ section[data-fold].folded>:first-child h2,section[data-fold].folded>h2{margin-bo
 </div>
 <div class="col">
 <section class="card" id="solution" data-fold="best">
-<div class="row spread"><h2>최적 조합 · Best Set</h2><button id="solve" class="primary">조합 계산</button></div>
-<div class="goal-pick"><label for="goalPick">🎯 목표 세트</label><select id="goalPick"></select><span id="goalPickInfo" class="muted compact"></span></div>
+<div class="row spread"><h2>최적 조합 · Best Set</h2><button id="solve" title="장비가 바뀌면 자동으로 다시 계산돼요">다시 계산</button></div>
+<div class="goal-pick" role="group" aria-labelledby="gpLabel"><span class="gp-label" id="gpLabel">목표 세트</span><div id="goalPick" class="gp-seg"></div><div id="goalPickInfo"></div></div>
 <div id="result" aria-live="polite"></div>
 </section>
 <section class="card" id="myGoals" data-fold="goals">
@@ -401,15 +404,21 @@ const sameGoal=(a,b)=>{const k=new Set([...Object.keys(a),...Object.keys(b)]);fo
 function goalName(){const p=allGoalSets().find(x=>x.id===state.active);return p?p.name:'직접 입력한 목표';}
 function applyGoalSet(p){state.goal={...p.goal};state.active=p.id;showDraft(p);refresh();}
 function renderGoalPick(){
- const sel=$('goalPick');if(!sel)return;
+ const box=$('goalPick');if(!box)return;
  const sets=allGoalSets();
  // 저장 안 된 목표를 쓰는 중인데 기본 세트와 같으면 그 세트로 표시
  if(!sets.some(x=>x.id===state.active)){const m=sets.find(x=>sameGoal(x.goal,state.goal));state.active=m?m.id:'';}
- const opts=sets.map(p=>{const o=el('option',p.name+(p.builtin?'':' · 내 목표'));o.value=p.id;return o;});
- if(!state.active){const o=el('option','직접 입력한 목표 (저장 안 됨)');o.value='';opts.push(o);}
- sel.replaceChildren(...opts);sel.value=state.active;
+ const btns=sets.map(p=>{
+  const b=el('button',p.name.replace(/\s*세트$/,''));b.type='button';b.setAttribute('aria-pressed',String(state.active===p.id));
+  b.append(el('small',p.builtin?(p.id==='b-six'?'6스킬 각 3줄':'4스킬 3줄 + 1줄 6개'):'내 목표'));
+  b.onclick=()=>{if(state.active!==p.id)applyGoalSet(p);};return b;
+ });
+ if(!state.active){const b=el('button','직접 입력');b.type='button';b.setAttribute('aria-pressed','true');b.append(el('small','저장 안 된 목표'));btns.push(b);}
+ box.replaceChildren(...btns);
  const total=Object.values(state.goal).reduce((a,b)=>a+b,0);
- $('goalPickInfo').textContent=Object.entries(state.goal).map(([id,n])=>labels[id]+' '+n).join(' · ')+' (총 '+total+'줄) · 목표에 없는 스킬이 붙은 장비는 스킬 장비로 안 씀';
+ const sk=el('div',null,'gp-skills');
+ for(const [id,n] of Object.entries(state.goal)){const s=el('span',labels[id]);s.append(el('b',String(n)));sk.append(s);}
+ $('goalPickInfo').replaceChildren(sk,el('div','총 '+total+'줄 · 목표에 없는 스킬이 붙은 장비는 스킬 장비로 안 써요','gp-note'));
 }
 function renderPresets(){
  $('presets').replaceChildren();
@@ -446,7 +455,6 @@ function draftGoal(){
  if(Object.values(values).some(n=>!Number.isInteger(n)||n<0||n>3))throw Error('각 옵션은 0~3 사이 정수로 입력하세요.');
  return cleanGoal(values);
 }
-$('goalPick').onchange=()=>{const p=allGoalSets().find(x=>x.id===$('goalPick').value);if(p)applyGoalSet(p);};
 $('useDraft').onclick=()=>{try{state.goal=draftGoal();state.active='';$('presetStatus').textContent='입력한 목표를 적용했습니다.';refresh();}catch(e){$('presetStatus').textContent=e.message;}};
 $('savePreset').onclick=()=>{try{
  const name=$('presetName').value.trim();if(!name)throw Error('목표 이름을 입력하세요.');
@@ -1144,7 +1152,7 @@ function stopSharing(){
  if(captureVideo)captureVideo.srcObject=null;
  captureVideo=null;
  $('startShare').disabled=false;$('takeFrame').disabled=true;$('endShare').disabled=true;
- stopAutoScan();$('autoScan').disabled=true;$('invShot').disabled=true;
+ stopAutoScan();$('autoScan').disabled=true;
 }
 $('startShare').onclick=async()=>{
  $('startShare').disabled=true;
@@ -1154,7 +1162,7 @@ $('startShare').onclick=async()=>{
   captureStream.getVideoTracks()[0].addEventListener('ended',()=>{stopSharing();$('captureStatus').textContent='공유가 종료됐습니다.';},{once:true});
   captureVideo=el('video');captureVideo.muted=true;captureVideo.playsInline=true;
   captureVideo.srcObject=captureStream;await captureVideo.play();
-  $('takeFrame').disabled=false;$('endShare').disabled=false;$('autoScan').disabled=false;$('invShot').disabled=false;
+  $('takeFrame').disabled=false;$('endShare').disabled=false;$('autoScan').disabled=false;
   $('captureStatus').textContent='게임 창 공유 중 · "자동 스캔 시작"을 누르면 게임에서 장비에 마우스만 올리면 돼요. (수동: 이 페이지에서 F2)';
  }catch(error){stopSharing();$('captureStatus').textContent=error.message;}
 };
@@ -1871,152 +1879,10 @@ $('autoBackup').onclick=async()=>{
 };
 abInit();
 
-/* ---------- 인벤토리 O/X 지도 ---------- */
-const invKey='quanah-inventory-v1';
-let inv=null,invRef=null,invSel=null,invDrag=null,invFrame=null;
-function loadInv(){
- try{inv=JSON.parse(localStorage.getItem(invKey)||'null');}catch(e){inv=null;}
- if(!inv?.img){inv=null;renderInv();return;}
- const im=new Image();
- im.onload=()=>{const c=el('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);invRef={img:im,data:x.getImageData(0,0,c.width,c.height).data,w:c.width,h:c.height};renderInv();};
- im.src=inv.img;
-}
-function saveInv(){try{localStorage.setItem(invKey,JSON.stringify(inv));}catch(e){$('invStatus').textContent='브라우저 저장 공간이 부족해 인벤토리를 저장하지 못했어요.';}}
-function renderInv(){
- const has=Boolean(inv&&invRef);
- $('invView').hidden=!has;$('invClear').hidden=!has;$('invRemove').hidden=!has;$('invXOnly').hidden=!has;
- if(has)return renderInvMap();
- if(!has){$('invStatus').textContent=inv?'':'인벤토리를 찍어 두면 스캔한 칸에 O/X가 표시돼요.';return;}
-}
-// 분해 모드: X 칸만 밝게 + 번호(왼→오, 위→아래 순서), 나머지는 어둡게. 분해한 칸을 클릭하면 표시가 지워짐
-function renderInvMap(){
- const xMode=prefs.invXOnly;
- $('invXOnly').textContent=xMode?'전체 O/X 보기':'분해할 칸만 보기';
- $('invXOnly').classList.toggle('primary',xMode);
- $('invHelp').textContent=xMode?'분해 모드 · 빨간 번호 칸이 분해할 장비예요. 게임에서 분해한 뒤 그 칸을 클릭하면 표시가 지워져요.':'O = 남김 · X = 분해 · ? = 소켓 확인 필요. 칸을 클릭하면 O → X → 비움 순으로 바꿀 수 있어요.';
- const xs=Object.entries(inv.marks||{}).filter(([,m])=>m.v==='X').map(([i])=>+i).sort((a,b)=>a-b);
- $('invXList').textContent=xs.length?'분해할 장비 '+xs.length+'개 · 칸 '+xs.map(i=>(Math.floor(i/inv.cols)+1)+'줄 '+(i%inv.cols+1)+'번').join(', '):'';
- if(xMode){
-  const c=$('invMap'),k=Math.max(1,Math.min(3,480/invRef.w));
-  c.width=Math.round(invRef.w*k);c.height=Math.round(invRef.h*k);
-  const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(invRef.img,0,0,c.width,c.height);
-  x.fillStyle='rgba(0,0,0,.62)';x.fillRect(0,0,c.width,c.height);
-  const cw=c.width/inv.cols,ch=c.height/inv.rows;
-  xs.forEach((idx,n)=>{
-   const cx=(idx%inv.cols)*cw,cy=Math.floor(idx/inv.cols)*ch,s=Math.min(cw,ch);
-   x.drawImage(invRef.img,(idx%inv.cols)*invRef.w/inv.cols,Math.floor(idx/inv.cols)*invRef.h/inv.rows,invRef.w/inv.cols,invRef.h/inv.rows,cx,cy,cw,ch);
-   x.lineWidth=Math.max(3,s*.12);x.strokeStyle='#ff3030';x.strokeRect(cx+x.lineWidth/2,cy+x.lineWidth/2,cw-x.lineWidth,ch-x.lineWidth);
-   const r=s*.22;x.fillStyle='#ff3030';x.beginPath();x.arc(cx+r+2,cy+r+2,r,0,Math.PI*2);x.fill();
-   x.fillStyle='#fff';x.font='bold '+Math.round(r*1.3)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(n+1),cx+r+2,cy+r+2.5);
-  });
-  $('invStatus').textContent='분해 모드 · 분해할 장비 '+xs.length+'개';
-  return;
- }
- drawInvMarks();
-}
-function drawInvMarks(){
- const c=$('invMap'),k=Math.max(1,Math.min(3,480/invRef.w));
- c.width=Math.round(invRef.w*k);c.height=Math.round(invRef.h*k);
- const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(invRef.img,0,0,c.width,c.height);
- const cw=c.width/inv.cols,ch=c.height/inv.rows;
- x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=1;
- for(let i=1;i<inv.cols;i++){x.beginPath();x.moveTo(i*cw,0);x.lineTo(i*cw,c.height);x.stroke();}
- for(let i=1;i<inv.rows;i++){x.beginPath();x.moveTo(0,i*ch);x.lineTo(c.width,i*ch);x.stroke();}
- const count={O:0,X:0,'?':0};
- for(const [idx,m] of Object.entries(inv.marks||{})){
-  const cx=(idx%inv.cols)*cw,cy=Math.floor(idx/inv.cols)*ch,s=Math.min(cw,ch);
-  count[m.v]=(count[m.v]||0)+1;
-  x.fillStyle=m.v==='O'?'rgba(30,160,80,.35)':m.v==='X'?'rgba(200,40,40,.45)':'rgba(220,170,30,.4)';
-  x.fillRect(cx+1,cy+1,cw-2,ch-2);
-  x.lineWidth=Math.max(2,s*.09);x.strokeStyle=m.v==='O'?'#5dff95':m.v==='X'?'#ff5a5a':'#ffd34d';
-  const mx=cx+cw/2,my=cy+ch/2,r=s*.3;
-  x.beginPath();
-  if(m.v==='O')x.arc(mx,my,r,0,Math.PI*2);
-  else if(m.v==='X'){x.moveTo(mx-r,my-r);x.lineTo(mx+r,my+r);x.moveTo(mx+r,my-r);x.lineTo(mx-r,my+r);}
-  else{x.font='bold '+Math.round(s*.6)+'px sans-serif';x.fillStyle='#ffd34d';x.textAlign='center';x.textBaseline='middle';x.fillText('?',mx,my);}
-  x.stroke();
- }
- $('invStatus').textContent='남김 O '+count.O+' · 분해 X '+count.X+' · 확인 ? '+count['?']+' · 칸 '+inv.cols+'×'+inv.rows;
-}
-// 현재 화면과 찍어 둔 인벤토리를 칸별로 비교해 마우스가 올라간 칸을 찾는다
-function locateCell(tipBox){
- if(!inv||!invRef)return null;
- const rx=inv.fx*shot.width,ry=inv.fy*shot.height,rw=inv.fw*shot.width,rh=inv.fh*shot.height;
- const c=el('canvas');c.width=invRef.w;c.height=invRef.h;
- const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(shot,rx,ry,rw,rh,0,0,c.width,c.height);
- const cur=x.getImageData(0,0,c.width,c.height).data,ref=invRef.data;
- const cw=c.width/inv.cols,ch=c.height/inv.rows,sx=c.width/rw,sy=c.height/rh;
- const tb=tipBox&&{x0:(tipBox.x0-rx)*sx,x1:(tipBox.x1-rx)*sx,y0:(tipBox.y0-ry)*sy,y1:(tipBox.y1-ry)*sy};
- let best=-1,bestF=0;
- for(let r=0;r<inv.rows;r++)for(let col=0;col<inv.cols;col++){
-  const ax=col*cw,ay=r*ch;
-  // 툴팁이 덮은 픽셀은 빼고, 남은 부분에서 바뀐 비율을 본다 (마우스 커서가 있는 칸만 바뀌어 있음)
-  let n=0,hit=0,all=0;
-  for(let yy=Math.floor(ay+ch*.06);yy<ay+ch*.94;yy+=2)for(let xx=Math.floor(ax+cw*.06);xx<ax+cw*.94;xx+=2){
-   all++;
-   if(tb&&xx>=tb.x0&&xx<tb.x1&&yy>=tb.y0&&yy<tb.y1)continue;
-   const i=(yy*c.width+xx)*4;n++;
-   if(Math.abs(cur[i]-ref[i])+Math.abs(cur[i+1]-ref[i+1])+Math.abs(cur[i+2]-ref[i+2])>90)hit++;
-  }
-  const f=n>=all*.25?hit/n:0;
-  if(f>bestF){bestF=f;best=r*inv.cols+col;}
- }
- return bestF>=.04?best:null;
-}
-let pendingAssign=null;
-$('invXOnly').onclick=()=>{prefs.invXOnly=!prefs.invXOnly;savePrefs();renderInv();};
-function markCell(idx,v,t){
- if(!inv||!invRef)return;
- if(idx===null||idx===undefined){pendingAssign={v,t};$('invStatus').textContent='칸 위치를 못 찾았어요 · 인벤토리 그림에서 방금 장비 칸을 클릭하면 '+v+'로 표시돼요.';return;}
- pendingAssign=null;
- (inv.marks||(inv.marks={}))[idx]={v,t};saveInv();renderInv();
-}
-$('invMap').onclick=e=>{
- if(!inv)return;
- const r=$('invMap').getBoundingClientRect();
- const col=Math.floor((e.clientX-r.left)/r.width*inv.cols),row=Math.floor((e.clientY-r.top)/r.height*inv.rows);
- const idx=row*inv.cols+col;inv.marks=inv.marks||{};
- if(pendingAssign){inv.marks[idx]=pendingAssign;pendingAssign=null;}
- else if(prefs.invXOnly){if(inv.marks[idx]?.v==='X')delete inv.marks[idx];else return;}
- else{const v=inv.marks[idx]?.v;if(!v)inv.marks[idx]={v:'O',t:'직접 표시'};else if(v==='O')inv.marks[idx]={v:'X',t:'직접 표시'};else delete inv.marks[idx];}
- saveInv();renderInv();
-};
-// 인벤토리 찍기: 지금 공유 화면에서 장비 칸 영역을 드래그로 지정
-function drawInvSetup(){
- const c=$('invCanvas'),x=c.getContext('2d');
- x.drawImage(invFrame,0,0);
- if(!invSel||invSel.w<8||invSel.h<8)return;
- const cols=Math.max(1,$('invCols').valueAsNumber||1),rows=Math.max(1,$('invRows').valueAsNumber||1);
- x.strokeStyle='#e5bd70';x.lineWidth=Math.max(2,c.width/600);x.strokeRect(invSel.x,invSel.y,invSel.w,invSel.h);
- x.strokeStyle='rgba(229,189,112,.7)';x.lineWidth=Math.max(1,c.width/1200);
- for(let i=1;i<cols;i++){const gx=invSel.x+invSel.w*i/cols;x.beginPath();x.moveTo(gx,invSel.y);x.lineTo(gx,invSel.y+invSel.h);x.stroke();}
- for(let i=1;i<rows;i++){const gy=invSel.y+invSel.h*i/rows;x.beginPath();x.moveTo(invSel.x,gy);x.lineTo(invSel.x+invSel.w,gy);x.stroke();}
-}
-function invPoint(e){const c=$('invCanvas'),r=c.getBoundingClientRect();return {x:Math.max(0,Math.min(c.width,(e.clientX-r.left)*c.width/r.width)),y:Math.max(0,Math.min(c.height,(e.clientY-r.top)*c.height/r.height))};}
-$('invCanvas').onpointerdown=e=>{invDrag=invPoint(e);$('invCanvas').setPointerCapture(e.pointerId);};
-$('invCanvas').onpointermove=e=>{if(!invDrag)return;const p=invPoint(e);invSel={x:Math.min(p.x,invDrag.x),y:Math.min(p.y,invDrag.y),w:Math.abs(p.x-invDrag.x),h:Math.abs(p.y-invDrag.y)};drawInvSetup();};
-$('invCanvas').onpointerup=$('invCanvas').onpointercancel=()=>{invDrag=null;};
-$('invCols').oninput=$('invRows').oninput=()=>invFrame&&drawInvSetup();
-$('invShot').onclick=()=>{
- if(!captureVideo?.videoWidth){$('invStatus').textContent='먼저 게임 창을 공유하세요.';return;}
- const c=$('invCanvas');c.width=captureVideo.videoWidth;c.height=captureVideo.videoHeight;
- invFrame=el('canvas');invFrame.width=c.width;invFrame.height=c.height;invFrame.getContext('2d').drawImage(captureVideo,0,0);
- invSel=null;$('invSetup').hidden=false;drawInvSetup();
- $('invCanvas').scrollIntoView({block:'center'});
-};
-$('invCancel').onclick=()=>{$('invSetup').hidden=true;invFrame=null;};
-$('invSave').onclick=()=>{
- if(!invSel||invSel.w<20||invSel.h<20){alert('장비 칸 영역을 드래그로 지정하세요.');return;}
- const cols=$('invCols').valueAsNumber,rows=$('invRows').valueAsNumber;
- if(!(cols>=1&&rows>=1&&cols<=40&&rows<=40)){alert('가로·세로 칸 수를 1~40으로 입력하세요.');return;}
- const c=el('canvas');c.width=Math.round(invSel.w);c.height=Math.round(invSel.h);
- c.getContext('2d').drawImage(invFrame,invSel.x,invSel.y,invSel.w,invSel.h,0,0,c.width,c.height);
- inv={fx:invSel.x/invFrame.width,fy:invSel.y/invFrame.height,fw:invSel.w/invFrame.width,fh:invSel.h/invFrame.height,cols,rows,img:c.toDataURL('image/png'),marks:{}};
- saveInv();$('invSetup').hidden=true;invFrame=null;loadInv();
-};
-$('invClear').onclick=()=>{if(inv&&confirm('인벤토리의 O/X 표시를 모두 지울까요?')){inv.marks={};saveInv();renderInv();}};
-$('invRemove').onclick=()=>{if(confirm('찍어 둔 인벤토리를 삭제할까요?')){inv=null;invRef=null;try{localStorage.removeItem(invKey);}catch(e){}renderInv();}};
-loadInv();
+/* 인벤토리 O/X 표시 기능은 삭제함 (호출부 호환용 빈 함수) */
+function markCell(){}
+function locateCell(){return null;}
+try{localStorage.removeItem('quanah-inventory-v1');}catch(e){}
 
 
 document.addEventListener('keydown',event=>{
