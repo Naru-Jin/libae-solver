@@ -141,6 +141,11 @@ section[data-fold].folded>:first-child h2,section[data-fold].folded>h2{margin-bo
 .odds{margin:4px 0 14px;padding:10px 12px;border:1px solid var(--accent-line);border-radius:8px;background:var(--accent-soft)}
 .odds strong{font-size:13px}.odds .odds-num{font-weight:800;color:#6a3410}
 .odds p{margin:4px 0 8px}.odds .chip{background:#fff}
+.goal-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line,#e4ddd0);border-radius:10px;background:var(--paper)}
+.goal-pick label{font-weight:700}
+.goal-pick select{min-width:240px;max-width:100%}
+.goal-pick .muted{flex-basis:100%}
+.unused-tag{font-size:11.5px;color:#9a5b00;font-weight:600;margin-left:6px}
 .gem-summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fbf8f2}
 .gem-stat{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:#fff;border:1px solid var(--line);border-radius:6px;font-size:13px}
 .gem-stat b{font-size:15px;margin-left:2px}
@@ -189,7 +194,7 @@ section[data-fold].folded>:first-child h2,section[data-fold].folded>h2{margin-bo
 <details class="settings"><summary>스캔 설정</summary>
 <div class="row compact" style="margin-top:8px"><label>부위를 못 읽으면 <select id="slotFallback"><option value="entry">장비 등록란에서 고른 부위로 추가</option><option value="ask">추가하지 말고 직접 고르기</option></select></label></div>
 <div class="row compact"><label><input type="checkbox" id="only3"> 스킬 장비는 3줄만 추가 (1~2줄이어도 소켓 3개가 맞으면 소켓 장비로 남김)</label><label><input type="checkbox" id="skipDup"> 이미 등록된 같은 장비는 건너뛰기</label><label><input type="checkbox" id="sound"> 소리 알림</label><label>볼륨 <input type="range" id="volume" min="0" max="100" step="5" style="width:110px;padding:0;vertical-align:middle"> <span id="volumeText"></span></label><button type="button" id="testOk">딩동 듣기</button><button type="button" id="testBad">삐삐 듣기</button><button type="button" id="testFanfare">빵빠레 듣기</button></div>
-<div class="row compact"><span class="muted">이 스킬이 하나라도 있으면 스킬 장비로 안 씀 (소켓 장비 판정은 그대로):</span><span id="junkSkills" class="row" style="gap:8px"></span></div>
+<div class="row compact"><span class="muted">스킬 장비로 안 쓰는 스킬 (최적 조합의 목표 세트에 없는 스킬 · 목표를 바꾸면 자동으로 바뀜 · 소켓 판정은 그대로):</span><span id="junkSkills"></span></div>
 <div class="row compact"><label><input type="checkbox" id="sockRule"> 소켓 조건 사용</label><span class="muted">소켓 3개가 모두 이 색이면 남김:</span><span id="sockColors"></span></div>
 </details>
 <p id="captureStatus" class="compact muted" role="status">이미지를 붙여넣어도 됩니다. 처음 인식할 때 인터넷이 필요합니다.</p>
@@ -233,13 +238,14 @@ section[data-fold].folded>:first-child h2,section[data-fold].folded>h2{margin-bo
 <p id="notice" role="status"></p>
 </section>
 <section class="card" id="gearPanel" data-fold="gear">
-<div class="row spread"><h2>보유 장비 · Your 3L Gear <span id="total" class="muted"></span></h2><div class="row"><button id="junkGear" type="button" title="보스 데미지·데미지·방어율 무시 등 필요 없는 스킬이 붙은 장비 지우기">필요 없는 스킬 정리</button><button id="dedupeGear" type="button">중복 정리</button><button id="pruneGear" type="button" disabled>선택 장비 외 모두 삭제</button></div></div>
+<div class="row spread"><h2>보유 장비 · Your 3L Gear <span id="total" class="muted"></span></h2><div class="row"><button id="junkGear" type="button" title="지금 목표 세트에 없는 스킬이 붙은 장비 지우기">목표에 안 쓰는 장비 정리</button><button id="dedupeGear" type="button">중복 정리</button><button id="pruneGear" type="button" disabled>선택 장비 외 모두 삭제</button></div></div>
 <div id="inventory"></div>
 </section>
 </div>
 <div class="col">
 <section class="card" id="solution" data-fold="best">
 <div class="row spread"><h2>최적 조합 · Best Set</h2><button id="solve" class="primary">조합 계산</button></div>
+<div class="goal-pick"><label for="goalPick">목표 세트</label><select id="goalPick"></select><span id="goalPickInfo" class="muted compact"></span></div>
 <div id="result" aria-live="polite"></div>
 </section>
 <section class="card" id="myGoals" data-fold="goals">
@@ -269,11 +275,17 @@ const skills = [
 const labels = Object.fromEntries(skills.map(([key,ko])=>[key,ko]));
 labels.other = '기타';
 const jobs = {warrior:1,mage:1,bowman:1,thief:1,pirate:1};
-const defaultGoal = {leap:3,white:3,registry:3,atk:3,...jobs,crit:1};
+const OLD_GOAL = {leap:3,white:3,registry:3,atk:3,...jobs,crit:1};
+// 기본 제공 목표 세트 (편집·삭제 불가). 최적 조합 카드에서 고를 수 있음
+const BUILTIN_GOALS = [
+ {id:'b-six',name:'6스킬 × 3줄 (현재 추천)',note:'차원 도약·화이트 홀·레지스트리·공마·크뎀·데미지를 각 3줄',goal:{leap:3,white:3,registry:3,atk:3,crit:3,damage:3}},
+ {id:'b-old',name:'4스킬 × 3줄 + 직업 5 + 크뎀 1 (이전)',note:'차원 도약·화이트 홀·레지스트리·공마 각 3줄, 직업 5종 1줄씩, 크뎀 1줄',goal:OLD_GOAL}
+];
+const defaultGoal = BUILTIN_GOALS[0].goal;
 const $ = id => document.getElementById(id);
 const key = 'quanah-libae-ko-v1';
 const uid = () => globalThis.crypto?.randomUUID?.() || Math.random().toString(36).slice(2)+Date.now().toString(36);
-let state = {gear:[],custom:[],goal:defaultGoal,active:'',sock:[],sockLock:{}};
+let state = {gear:[],custom:[],goal:defaultGoal,active:'b-six',sock:[],sockLock:{}};
 let capturedNames=[];
 let slot=0, selected=[], editing=null, editingPreset=null, run=0;
 function cleanGoal(value) {
@@ -289,7 +301,7 @@ function cleanState(data) {
   return {id:uid(),slot:g.slot,lines:g.lines,stars:g.stars,name:String(g.name||'').slice(0,80),optionNames:Array.isArray(g.optionNames)?g.lines.map((_,i)=>String(g.optionNames[i]||'').slice(0,140)):[],sockets:Array.isArray(g.sockets)?g.sockets.slice(0,3).map(String):null,job:typeof g.job==='string'?g.job:null,noSock:!!g.noSock};
  });
  const custom=data.custom.map(p=>({id:uid(),oldId:p.id,name:String(p.name||'내 목표').slice(0,80),note:String(p.note||'').slice(0,180),goal:cleanGoal(p.goal)}));
- const active=custom.find(p=>p.oldId===data.active)?.id || '';
+ const active=custom.find(p=>p.oldId===data.active)?.id || (BUILTIN_GOALS.some(b=>b.id===data.active)?data.active:'');
  const okColor=/^(red|gray|green|purple|blue|prismatic)$/;
  const sock=(Array.isArray(data.sock)?data.sock:[]).filter(s=>Number.isInteger(s?.slot)&&slots[s.slot]&&Array.isArray(s.sockets)&&s.sockets.length===3&&s.sockets.every(c=>okColor.test(c)))
   .map(s=>({id:uid(),slot:s.slot,sockets:s.sockets.slice(),job:typeof s.job==='string'?s.job:null,name:String(s.name||'').slice(0,80)}));
@@ -336,9 +348,9 @@ function renderEntry(){
  }));
 }
 function resetEntry(){selected=[];capturedNames=[];editing=null;$('stars').value=0;$('gearName').value='';renderEntry();}
-function refresh(){persist();renderEntry();renderInventory();renderPresets();calculate();if(typeof renderSockets==='function')renderSockets();}
+function refresh(){persist();renderEntry();renderInventory();renderPresets();if(typeof renderJunkSkills==='function')renderJunkSkills();calculate();if(typeof renderSockets==='function')renderSockets();}
 function renderInventory(){
- $('total').textContent='('+state.gear.length+')';
+ {const u=typeof junkOf!=='function'?0:state.gear.filter(g=>junkOf(g.lines,g.optionNames).length).length;$('total').textContent='('+state.gear.length+(u?' · 이 목표에 쓰는 장비 '+(state.gear.length-u):'')+')';}
  const inventory=$('inventory');
  inventory.replaceChildren();
  for(const index of [0,5,1,3,2,4]){
@@ -351,6 +363,7 @@ function renderInventory(){
   for(const g of pieces){
    const card=el('div',null,'entry row spread'), info=el('div');
    info.append(el('strong',(g.name||slots[g.slot])+' · '+g.stars+'★'),chips(g.lines,g.optionNames));
+   {const j=typeof junkOf==='function'?junkOf(g.lines,g.optionNames):[];if(j.length){info.firstChild.append(el('span','이 목표에 안 쓰임 ('+j.join('·')+')','unused-tag'));card.style.opacity='.62';}}
    const actions=el('div',null,'row');
    actions.append(button('수정',()=>{editing=g.id;slot=g.slot;selected=[...g.lines];capturedNames=g.lines.map((_,i)=>g.optionNames?.[i]||"");$('stars').value=g.stars;$('gearName').value=g.name;renderEntry();$('entryTitle').scrollIntoView({block:'nearest'});}),button('삭제',()=>{
     if(confirm('이 장비를 삭제할까요?')){
@@ -383,8 +396,30 @@ function showDraft(p, edit=false){
  for(const [id] of skills)$('goal-'+id).value=p.goal[id]||0;
  $('presetStatus').textContent='';
 }
+function allGoalSets(){return [...BUILTIN_GOALS.map(b=>({...b,builtin:true})),...state.custom];}
+const sameGoal=(a,b)=>{const k=new Set([...Object.keys(a),...Object.keys(b)]);for(const x of k)if((a[x]||0)!==(b[x]||0))return false;return true;};
+function goalName(){const p=allGoalSets().find(x=>x.id===state.active);return p?p.name:'직접 입력한 목표';}
+function applyGoalSet(p){state.goal={...p.goal};state.active=p.id;showDraft(p);refresh();}
+function renderGoalPick(){
+ const sel=$('goalPick');if(!sel)return;
+ const sets=allGoalSets();
+ // 저장 안 된 목표를 쓰는 중인데 기본 세트와 같으면 그 세트로 표시
+ if(!sets.some(x=>x.id===state.active)){const m=sets.find(x=>sameGoal(x.goal,state.goal));state.active=m?m.id:'';}
+ const opts=sets.map(p=>{const o=el('option',p.name+(p.builtin?'':' · 내 목표'));o.value=p.id;return o;});
+ if(!state.active){const o=el('option','직접 입력한 목표 (저장 안 됨)');o.value='';opts.push(o);}
+ sel.replaceChildren(...opts);sel.value=state.active;
+ const total=Object.values(state.goal).reduce((a,b)=>a+b,0);
+ $('goalPickInfo').textContent=Object.entries(state.goal).map(([id,n])=>labels[id]+' '+n).join(' · ')+' (총 '+total+'줄) · 목표에 없는 스킬이 붙은 장비는 스킬 장비로 안 씀';
+}
 function renderPresets(){
  $('presets').replaceChildren();
+ renderGoalPick();
+ for(const p of BUILTIN_GOALS){
+  const card=el('article',null,'preset'),head=el('div',null,'row spread');
+  head.append(el('strong',p.name+' · 기본'),button(state.active===p.id?'적용 중':'적용',()=>applyGoalSet(p),state.active===p.id?'active':''));
+  card.append(head,el('p',p.note,'muted compact'));
+  $('presets').append(card);
+ }
  for(const p of state.custom){
   const card=el('article',null,'preset'), head=el('div',null,'row spread'), actions=el('div',null,'row');
   const apply=button(state.active===p.id?'적용 중':'적용',()=>{state.goal=p.goal;state.active=p.id;showDraft(p);refresh();},state.active===p.id?'active':'');
@@ -411,6 +446,7 @@ function draftGoal(){
  if(Object.values(values).some(n=>!Number.isInteger(n)||n<0||n>3))throw Error('각 옵션은 0~3 사이 정수로 입력하세요.');
  return cleanGoal(values);
 }
+$('goalPick').onchange=()=>{const p=allGoalSets().find(x=>x.id===$('goalPick').value);if(p)applyGoalSet(p);};
 $('useDraft').onclick=()=>{try{state.goal=draftGoal();state.active='';$('presetStatus').textContent='입력한 목표를 적용했습니다.';refresh();}catch(e){$('presetStatus').textContent=e.message;}};
 $('savePreset').onclick=()=>{try{
  const name=$('presetName').value.trim();if(!name)throw Error('목표 이름을 입력하세요.');
@@ -621,9 +657,9 @@ const skillPatterns=[
  ['pirate',/p[il1]rate|해적/],
  ['ied',/[il1]gn[o0]re|defen[cs]e|방어율|방무/],
  ['boss',/\b[b8][o0ae][s5]{2}\b|보스/],
- ['crit',/cr[il1]t|크리티컬/],
- ['atk',/attack\s*p[o0]wer|mag[il1]c\s*att|공격력|마력/],
- ['damage',/damage|데미지/]
+ ['crit',/[ce]r[il1]t[il1]?c|cr[il1]t|크리티컬|크리/],
+ ['atk',/att?[a@]?c?k\s*p[o0][wv]{1,2}er|attack\s*p|mag[il1]c\s*att|공격력|마력/],
+ ['damage',/d[a@](?:m|rn|nn|n)[a@][gq9]e|데미지/]
 ];
 const prefsKey='quanah-capture-prefs';
 let prefs={lang:'eng',fallback:'entry',only3:true,skipDup:true,sound:true,sockRule:true,sockColors:['red','gray','green','prismatic'],myJob:'warrior',myStat:'',volume:90,invXOnly:false,junkSkills:['boss','damage','ied']};
@@ -721,9 +757,21 @@ function splitRows(rows){
  }).sort((a,b)=>a.y-b.y||a.x-b.x);
 }
 // 스킬 이름에서 가장 먼저 나오는 키워드로 판정 ("Pirate Attack" → 해적, "Critical Damage Enhancement" → 크리)
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length];}
 function classify(name){
  let best=null,at=Infinity;
  for(const [id,p] of skillPatterns){const m=name.match(p);if(m&&m.index<at){at=m.index;best=id;}}
+ // "데미지"만 잡혔는데 앞에 단어가 있으면 크리티컬/보스가 깨져 읽힌 것일 수 있음 → 앞 단어로 다시 판단
+ if(best==='damage'&&at>0){
+  const words=(name.slice(0,at).replace(HOLO,' ').toLowerCase().match(/[a-z0-9]{3,}/g)||[]).filter(w=>lev(w,'hologram')>3&&!/^h[o0]l/.test(w));
+  const w=words.at(-1);
+  if(w){
+   if(lev(w,'critical')<=3||(w.length>=5&&/^[ce]r?.{0,2}t/.test(w)))return 'crit';
+   if(lev(w,'boss')<=1)return 'boss';
+   if(lev(w,'ignore')<=2||lev(w,'defense')<=2)return 'ied';
+   return 'other'; // 모르는 단어 + damage → 함부로 '데미지'로 세지 않음
+  }
+ }
  return best;
 }
 const HOLO=/h[o0][l1][o0]gr?a?m|홀로그램/i;
@@ -745,7 +793,7 @@ function parseOptions(rows){
    const known=classify(lower.replace(HOLO,''));
    if(holo){
     if(!known&&!(/[+＋]\s*[1il!|\]]|\bl[vwy]\b|level|skill/i.test(seg)&&/enhance|attack/.test(lower)))continue;
-    if(known==='damage'&&!/enhance|강화/.test(lower))continue;
+    if(known==='damage'&&!/enh|ance|ment|강화/.test(lower))continue;
    }else{
     // [Hologram] 없이 나오는 건 차원 도약·화이트 홀·레지스트리 + 레벨 표시뿐 (스탯 줄 제외)
     if(!['leap','white','registry'].includes(known)||!/[+＋]\s*[1il!|\]]|\bl[vwy]\b|level/i.test(seg))continue;
@@ -1507,12 +1555,15 @@ function readSocketsT(px,bx,ty,L,T){
 // 필요 없는 스킬 찾기: 분류된 스킬(id)뿐 아니라 읽은 원문도 직접 확인 (OCR이 분류를 틀려도 잡히게)
 const JUNK_TEXT={boss:/\b[b8][o0ae][s5]{2}\b|보스/i,ied:/[il1]gn[o0]re|defen[cs]e|방어율|방무/i,
  damage:/^(?!.*(cr[il1]t|[b8][o0ae][s5]{2}|attack|magic|크리|보스|공격)).*(d[a@]m[a@]ge|darnage|데미지)/i};
-function junkOf(ids,names=[]){
- const out=new Set();
+// 18줄 = 6부위 × 3줄이라 목표에 없는 스킬이 한 줄이라도 있으면 그 장비는 18줄에 못 씀 → 목표에서 자동으로 정함
+function junkIds(goal=state.goal){return [...skills.map(s=>s[0]),'other'].filter(id=>!goal[id]);}
+function junkOf(ids,names=[],goal=state.goal){
+ const out=new Set(),bad=junkIds(goal);
  ids.forEach((id,i)=>{
-  if(prefs.junkSkills.includes(id))out.add(id);
+  if(bad.includes(id))out.add(id);
   const t=String(names[i]||'');
-  for(const k of prefs.junkSkills)if(JUNK_TEXT[k]?.test(t))out.add(k);
+  // OCR이 분류를 틀려도 원문에 보스·방무 등이 보이면 잡음 (목표에 없는 것만)
+  for(const k of bad)if(JUNK_TEXT[k]?.test(t))out.add(k);
  });
  return [...out].map(k=>labels[k]);
 }
@@ -1553,11 +1604,8 @@ function renderSockPrefs(){
  }));
 }
 $('sockRule').onchange=()=>{prefs.sockRule=$('sockRule').checked;savePrefs();};
-$('junkSkills').replaceChildren(...['boss','damage','ied','crit','atk','other'].map(id=>{
- const l=el('label'),i=el('input');i.type='checkbox';i.checked=prefs.junkSkills.includes(id);
- i.onchange=()=>{prefs.junkSkills=i.checked?[...new Set([...prefs.junkSkills,id])]:prefs.junkSkills.filter(x=>x!==id);savePrefs();};
- l.append(i,' '+labels[id]);return l;
-}));
+function renderJunkSkills(){const b=$('junkSkills');if(!b)return;b.textContent=junkIds().filter(id=>id!=='other').map(id=>labels[id]).join(' · ')+' · 기타';b.style.fontWeight='600';}
+renderJunkSkills();
 renderSockPrefs();
 
 /* ---------- 소켓 최적 조합 ---------- */
@@ -1764,15 +1812,11 @@ function removeJunkGear(){
  lastAutoAddedId=null;
  return {removed,moved};
 }
-// 페이지를 열 때마다 자동으로 정리 (보유 장비에는 필요 없는 스킬 장비가 절대 남지 않게)
-{
- const {removed,moved}=removeJunkGear();
- if(removed){refresh();$('notice').textContent='필요 없는 스킬이 붙은 장비 '+removed+'개를 보유 장비에서 지웠어요'+(moved?' (그중 소켓이 맞는 '+moved+'개는 소켓 장비로 옮김)':'')+'.';}
-}
+// 목표 세트를 바꿀 수 있으므로 열 때 자동으로 지우지는 않음 (보유 장비에 '이 목표에 안 쓰임' 표시 + 정리 버튼)
 $('junkGear').onclick=()=>{
  const n=state.gear.filter(g=>junkOf(g.lines,g.optionNames).length).length;
  if(!n){$('notice').textContent='필요 없는 스킬이 붙은 장비가 없어요.';return;}
- if(!confirm('필요 없는 스킬('+prefs.junkSkills.map(id=>labels[id]).join('·')+')이 붙은 장비 '+n+'개를 보유 장비에서 지울까요? 소켓이 맞는 장비는 소켓 장비로 옮겨요.'))return;
+ if(!confirm('지금 목표('+goalName()+')에 없는 스킬이 붙은 장비 '+n+'개를 보유 장비에서 지울까요? 다른 목표 세트로 바꾸면 다시 필요할 수 있어요. 소켓이 맞는 장비는 소켓 장비로 옮겨요.'))return;
  const {removed,moved}=removeJunkGear();refresh();
  $('notice').textContent='장비 '+removed+'개를 지웠어요'+(moved?' (소켓 장비로 '+moved+'개 옮김)':'')+'.';
 };
