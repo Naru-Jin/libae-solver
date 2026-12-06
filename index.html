@@ -157,6 +157,17 @@ section[data-fold].folded>:first-child h2,section[data-fold].folded>h2{margin-bo
 #solution #solve{margin-left:auto;font-size:12.5px;padding:5px 12px}
 #solution>.row:first-child .fold-btn{margin-left:0}
 .unused-tag{font-size:11.5px;color:#9a5b00;font-weight:600;margin-left:6px}
+.buff-crop{overflow:auto;border:1px solid #ddd3c3;border-radius:8px;background:#222}
+#buffCanvas{display:block;cursor:crosshair;max-width:100%;image-rendering:pixelated;touch-action:none}
+.buff-thumb{width:34px;height:34px;image-rendering:pixelated;border-radius:6px;border:1px solid #ddd3c3;object-fit:contain;background:#fff}
+.buff-state{font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:#f1ece3;color:#4a4339}
+.buff-state[data-s="ok"]{background:#e3f4e8;color:#1f7a45}
+.buff-state[data-s="missing"],.buff-state[data-s="changed"]{background:#fde3df;color:#b4322a}
+#buffAlarm{position:fixed;left:0;right:0;top:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 16px;padding:16px;background:#c8261b;color:#fff;box-shadow:0 8px 30px rgba(120,20,10,.45);animation:buffPulse 1s infinite}
+#buffAlarm strong{font-size:22px}#buffAlarm span{font-size:14px}
+#buffAlarm button{background:#fff;color:#c8261b;font-weight:800;border:0;padding:8px 16px;border-radius:8px;cursor:pointer}
+@keyframes buffPulse{50%{background:#8f150d}}
+@media (prefers-reduced-motion:reduce){#buffAlarm{animation:none}}
 .gem-summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fbf8f2}
 .gem-stat{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:#fff;border:1px solid var(--line);border-radius:6px;font-size:13px}
 .gem-stat b{font-size:15px;margin-left:2px}
@@ -179,7 +190,7 @@ section[data-fold].folded>:first-child h2,section[data-fold].folded>h2{margin-bo
 <div class="eyebrow">MapleStory · Quanah · Libae's Supercharged</div>
 <h1>리베 장비 계산기</h1>
 <p class="lead">툴팁을 자동으로 읽어서 <b>18줄 스킬 조합</b>과 <b>소켓 조합</b>을 한 번에 맞춰요.</p>
-<div class="hero-actions"><button type="button" class="primary" data-jump="capturePanel">스캔 시작하기</button><button type="button" data-jump="sockPanel">소켓 조합 보기</button><button type="button" data-jump="solution">18줄 조합 보기</button><button type="button" data-jump="gearPanel">보유 장비 보기</button></div>
+<div class="hero-actions"><button type="button" class="primary" data-jump="capturePanel">스캔 시작하기</button><button type="button" data-jump="sockPanel">소켓 조합 보기</button><button type="button" data-jump="solution">18줄 조합 보기</button><button type="button" data-jump="gearPanel">보유 장비 보기</button><button type="button" data-jump="buffPanel">버프 감시</button></div>
 </div>
 <div class="hero-side">
 <div class="side-title">데이터 관리</div>
@@ -219,6 +230,24 @@ section[data-fold].folded>:first-child h2,section[data-fold].folded>h2{margin-bo
 </div>
 </section>
 
+<section class="card" id="buffPanel" data-fold="buff" style="margin-bottom:14px">
+<div class="row spread"><h2>죽음 방지 버프 감시 <span class="muted compact" style="font-weight:500">마패의 축복 등</span></h2></div>
+<p class="compact muted" style="margin:0 0 10px">게임 창을 공유한 상태에서 버프 아이콘을 한 번 등록하면, 그 아이콘이 <b>사라지거나</b> 아이콘의 <b>숫자(남은 횟수)가 바뀌면</b> 큰 경고음과 화면 알림을 줘요. 화면을 보기만 하고 게임은 건드리지 않아요.</p>
+<div class="row actions">
+<button id="buffAdd" type="button">버프 등록 (지금 화면에서)</button>
+<button id="buffWatch" type="button" class="primary" disabled>감시 시작</button>
+<button id="buffTest" type="button">경고음 듣기</button>
+<label class="compact file-pick">이미지로 등록 <input id="buffFile" type="file" accept="image/*"></label>
+</div>
+<div id="buffSetup" hidden>
+<p class="compact muted" style="margin:8px 0 4px">아래 화면(오른쪽 위 버프 칸)에서 감시할 버프 아이콘 <b>한 칸만</b> 테두리에 맞춰 드래그하세요. 숫자가 있는 버프는 숫자까지 포함해서요.</p>
+<div class="buff-crop"><canvas id="buffCanvas"></canvas></div>
+<div class="row compact" style="margin-top:6px"><input id="buffName" placeholder="버프 이름 (예: 마패의 축복)" maxlength="40" style="flex:1;min-width:160px"><button id="buffSave" type="button" class="primary" disabled>이 아이콘 저장</button><button id="buffCancel" type="button">취소</button></div>
+</div>
+<div id="buffList" style="margin-top:10px"></div>
+<p id="buffStatus" class="compact muted" role="status" style="margin:8px 0 0"></p>
+</section>
+<div id="buffAlarm" role="alert" hidden><strong id="buffAlarmTitle"></strong><span id="buffAlarmText"></span><button id="buffAck" type="button">확인 (알림 끄기)</button></div>
 <section class="card" id="sockPanel" data-fold="sock" style="margin-bottom:14px">
 <div class="row spread"><h2>최적 소켓 조합 <span id="sockTotal" class="muted"></span></h2><label class="compact">주 스탯 <select id="myStat"></select></label></div>
 <p class="muted compact">공략 기준: <b>흰색(무지개)+2색 4부위 · 3색 2부위</b>. 한 장비 안에서는 색을 섞을수록 좋아요(빨빨빨보다 빨검초). 스킬은 같은 부위 소켓 장비로 전승되므로 소켓 장비의 스킬 줄은 상관없고, 소켓 장비는 내 주 스탯을 쓰는 직업군 장비여야 해요(STR 전사·해적, DEX 궁수·해적, INT 마법사, LUK 도적). 자동 스캔 때 조건에 맞는 소켓 장비는 여기에 자동으로 들어와요.</p>
@@ -1953,6 +1982,179 @@ $('useCapture').onclick=()=>{
  }
  // 위쪽 바로가기 버튼: 접혀 있으면 펼친 뒤 이동
  for(const b of document.querySelectorAll('[data-jump]'))b.onclick=()=>{const t=document.getElementById(b.dataset.jump);if(!t)return;if(t.classList.contains('folded'))setFold(t,false);t.scrollIntoView({behavior:'smooth'});};
+})();
+
+/* ---------- 죽음 방지 버프 감시 ----------
+   등록한 버프 아이콘(템플릿)을 오른쪽 위 버프 칸에서 1초마다 찾는다.
+   · 아이콘 몸통이 3번 연속 안 보이면 → '사라짐' 경보
+   · 오른쪽 아래 숫자 부분이 등록 때와 3번 연속 다르면 → '숫자 바뀜' 경보 (남은 횟수 감소)
+   백그라운드 탭에서도 멈추지 않도록 타이머는 Worker에서 돌린다. */
+const BW=(()=>{
+ const KEY='quanah-buffs-v1',THR=30,CORNER_THR=38,NEED=3;
+ document.body.append(document.getElementById('buffAlarm')); // 화면 맨 위에 고정되도록 body 바로 아래로
+ let buffs=[];try{buffs=JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){buffs=[];}
+ const tpl={},st={};
+ let watching=false,setup=null,sel=null,drag=null,ticker=null,alarm=null,origTitle=document.title,titleT=0;
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(buffs));}catch(e){$('buffStatus').textContent='저장 공간이 부족해요.';}};
+ const inCorner=(x,y,w,h)=>x>=w*0.55&&y>=h*0.6;
+ function loadTpl(b){
+  return new Promise(res=>{const im=new Image();im.onload=()=>{const c=el('canvas');c.width=b.w;c.height=b.h;const x=c.getContext('2d');x.drawImage(im,0,0);
+   const d=x.getImageData(0,0,b.w,b.h).data,rgb=new Uint8Array(b.w*b.h*3);for(let i=0,j=0;i<d.length;i+=4,j+=3){rgb[j]=d[i];rgb[j+1]=d[i+1];rgb[j+2]=d[i+2];}
+   tpl[b.id]={rgb,track:rgb.slice(),corner:rgb.slice()};res();};im.onerror=()=>res();im.src=b.img;});
+ }
+ // 화면 한 장 (테스트용 이미지가 있으면 그것)
+ function frameSource(){const s=window.__buffFrame;if(s)return {src:s,W:s.naturalWidth||s.width,H:s.naturalHeight||s.height};if(captureVideo?.videoWidth)return {src:captureVideo,W:captureVideo.videoWidth,H:captureVideo.videoHeight};return null;}
+ // (px,py)에서 템플릿과의 차이: 몸통 / 숫자 칸 따로 (픽셀당 평균 색 차이)
+ function diff(D,DW,px,py,t,w,h,step){
+  let sb=0,nb=0,sc=0,nc=0;
+  for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){
+   const i=((py+y)*DW+px+x)*4,j=(y*w+x)*3;
+   const v=Math.abs(D[i]-t[j])+Math.abs(D[i+1]-t[j+1])+Math.abs(D[i+2]-t[j+2]);
+   if(inCorner(x,y,w,h)){sc+=v;nc++;}else{sb+=v;nb++;}
+  }
+  return {body:sb/Math.max(1,nb)/3,corner:sc/Math.max(1,nc)/3};
+ }
+ function locate(b,f,ctx){
+  const T=tpl[b.id];if(!T)return null;
+  const k=f.W/b.W,w=b.w,h=b.h,s=st[b.id]||(st[b.id]={miss:0,chg:0,x:null,y:null,state:'wait'});
+  const ex=Math.round(b.x*k),ey=Math.round(b.y*k);
+  const x0=Math.max(0,Math.floor(f.W*0.3)),x1=f.W-w,y0=Math.max(0,ey-2*h),y1=Math.min(f.H-h,ey+3*h);
+  if(x1<x0||y1<y0)return null;
+  const D=ctx.getImageData(x0,y0,x1-x0+w,y1-y0+h).data,DW=x1-x0+w;
+  const score=(px,py,step)=>{const a=diff(D,DW,px-x0,py-y0,T.track,w,h,step),o=diff(D,DW,px-x0,py-y0,T.rgb,w,h,step);return {body:Math.min(a.body,o.body),a,o};};
+  let best=null;
+  const tryAt=(px,py,step)=>{if(px<x0||px>x1||py<y0||py>y1)return;const r=score(px,py,step);if(!best||r.body<best.r.body)best={x:px,y:py,r};};
+  // 1) 지난 위치 근처
+  if(s.x!=null)for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)tryAt(s.x+dx,s.y+dy,2);
+  // 2) 못 찾으면 버프 칸 전체를 성기게 → 가장 좋은 곳 주변을 촘촘하게
+  if(!best||best.r.body>=THR){
+   // 모든 위치를 성기게 표본 → 상위 후보 몇 곳만 촘촘히 (픽셀 그림은 1칸만 어긋나도 차이가 커서 위치는 1칸 단위로 봄)
+   const cand=[];
+   for(let py=y0;py<=y1;py++)for(let px=x0;px<=x1;px++){
+    const v=diff(D,DW,px-x0,py-y0,T.track,w,h,4).body;
+    if(cand.length<6||v<cand[cand.length-1].v){cand.push({px,py,v});cand.sort((p,q)=>p.v-q.v);if(cand.length>6)cand.pop();}
+   }
+   for(const q of cand)tryAt(q.px,q.py,1);
+  }
+  const fin=diff(D,DW,best.x-x0,best.y-y0,T.track,w,h,1),cor=diff(D,DW,best.x-x0,best.y-y0,T.corner,w,h,1);
+  return {x:best.x,y:best.y,body:best.r.body,corner:cor.corner,trackBody:fin.body,D,DW,x0,y0};
+ }
+ function patch(m,w,h){const out=new Uint8Array(w*h*3);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=((m.y-m.y0+y)*m.DW+m.x-m.x0+x)*4,j=(y*w+x)*3;out[j]=m.D[i];out[j+1]=m.D[i+1];out[j+2]=m.D[i+2];}return out;}
+ let lostFrames=0;
+ function tick(){
+  if(!watching)return;
+  const f=frameSource();
+  if(!f){if(++lostFrames>=NEED)raise('화면 공유가 끊겼어요','버프를 감시할 수 없어요. "게임 창 공유"를 다시 눌러 주세요.');render();return;}
+  lostFrames=0;
+  const c=tick.c||(tick.c=el('canvas'));if(c.width!==f.W||c.height!==f.H){c.width=f.W;c.height=f.H;}
+  const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(f.src,0,0,f.W,f.H);
+  // 맵 이동 등으로 화면이 거의 검정이면 이번 확인은 건너뜀 (로딩 화면을 '사라짐'으로 착각하지 않게)
+  {const g=ctx.getImageData(0,0,f.W,f.H).data;let sum=0,n=0;const sx=Math.max(1,Math.floor(f.W/40)),sy=Math.max(1,Math.floor(f.H/30));
+   for(let y=0;y<f.H;y+=sy)for(let x=0;x<f.W;x+=sx){const i=(y*f.W+x)*4;sum+=g[i]+g[i+1]+g[i+2];n++;}
+   if(sum/n/3<14){$('buffStatus').textContent='화면이 어두워요 (맵 이동 중?) · 잠깐 확인을 쉬어요';return;}}
+  for(const b of buffs){
+   if(!b.on)continue;
+   const s=st[b.id]||(st[b.id]={miss:0,chg:0,x:null,y:null,state:'wait'});
+   let m=null;try{m=locate(b,f,ctx);}catch(e){m=null;}
+   if(!m||m.body>=THR){
+    s.miss++;s.chg=0;
+    if(s.miss>=NEED&&s.state!=='missing'){s.state='missing';raise(b.name+' 사라짐!','버프 아이콘이 버프 칸에서 안 보여요. 죽음 방지가 꺼졌을 수 있어요.');}
+    continue;
+   }
+   s.miss=0;s.x=m.x;s.y=m.y;
+   const T=tpl[b.id];
+   // 서서히 바뀌는 아이콘(남은 시간 표시 등)을 따라가도록, 확실히 맞을 때만 기준 갱신
+   if(m.trackBody<THR*0.7)T.track=patch(m,b.w,b.h);
+   if(b.digits!==false&&m.corner>=CORNER_THR){
+    s.chg++;
+    if(s.chg>=NEED){s.chg=0;T.corner=patch(m,b.w,b.h);s.state='changed';raise(b.name+' 숫자 바뀜!','아이콘의 남은 횟수 숫자가 바뀌었어요. 죽음 방지를 한 번 썼을 수 있어요.');}
+   }else{s.chg=0;if(s.state!=='changed')s.state='ok';}
+   if(s.state==='missing')s.state='ok';
+  }
+  render();
+ }
+ function siren(){
+  try{
+   const a=beep.ctx||(beep.ctx=new AudioContext());if(a.state==='suspended')a.resume();
+   const vol=Math.max(.05,Math.min(1,(prefs.volume??90)/100)),t=a.currentTime+.01;
+   for(let k=0;k<3;k++){const o=a.createOscillator(),g=a.createGain();o.type='sawtooth';
+    o.frequency.setValueAtTime(700,t+k*.42);o.frequency.linearRampToValueAtTime(1500,t+k*.42+.36);
+    g.gain.setValueAtTime(.0001,t+k*.42);g.gain.exponentialRampToValueAtTime(.5*vol,t+k*.42+.02);g.gain.exponentialRampToValueAtTime(.0001,t+k*.42+.38);
+    o.connect(g);g.connect(a.destination);o.start(t+k*.42);o.stop(t+k*.42+.4);}
+  }catch(e){}
+ }
+ function raise(title,text){
+  $('buffAlarmTitle').textContent='⚠ '+title;$('buffAlarmText').textContent=text;$('buffAlarm').hidden=false;
+  if(alarm)return;
+  siren();alarm=setInterval(siren,1600);
+  clearInterval(titleT);let on=false;titleT=setInterval(()=>{document.title=(on=!on)?'⚠ '+title:origTitle;},700);
+  try{if(window.Notification&&Notification.permission==='granted')new Notification('⚠ '+title,{body:text,requireInteraction:true});}catch(e){}
+ }
+ function ack(){clearInterval(alarm);alarm=null;clearInterval(titleT);document.title=origTitle;$('buffAlarm').hidden=true;for(const b of buffs){const s=st[b.id];if(s&&s.state==='changed')s.state='ok';}render();}
+ function startTicker(){
+  stopTicker();
+  try{const url=URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000)'],{type:'text/javascript'}));ticker=new Worker(url);ticker.onmessage=tick;}
+  catch(e){ticker={terminate:clearInterval.bind(null,setInterval(tick,1000))};}
+ }
+ function stopTicker(){ticker?.terminate();ticker=null;}
+ function render(){
+  $('buffWatch').disabled=!buffs.length;
+  $('buffWatch').textContent=watching?'감시 중지':'감시 시작';$('buffWatch').classList.toggle('primary',!watching);
+  const list=$('buffList');list.replaceChildren();
+  for(const b of buffs){
+   const s=st[b.id],row=el('div',null,'entry row spread'),l=el('div',null,'row');
+   const im=el('img');im.src=b.img;im.alt=b.name;im.className='buff-thumb';
+   const label=!watching||!b.on?(b.on?'대기':'감시 안 함'):!s||s.state==='wait'?'찾는 중…':s.state==='missing'?'❌ 안 보임':s.state==='changed'?'⚠ 숫자 바뀜':'✅ 있음';
+   const tag=el('span',label,'buff-state');tag.dataset.s=watching&&b.on&&s?s.state:'idle';
+   l.append(im,el('strong',b.name),tag);
+   const act=el('div',null,'row');
+   const on=el('label',null,'compact');const cb=el('input');cb.type='checkbox';cb.checked=b.on!==false;cb.onchange=()=>{b.on=cb.checked;save();render();};on.append(cb,' 감시');
+   const dg=el('label',null,'compact');const cd=el('input');cd.type='checkbox';cd.checked=b.digits!==false;cd.onchange=()=>{b.digits=cd.checked;save();};dg.append(cd,' 숫자 변화도');
+   act.append(on,dg,button('삭제',()=>{if(!confirm(b.name+' 등록을 지울까요?'))return;buffs=buffs.filter(x=>x!==b);delete tpl[b.id];delete st[b.id];save();render();}));
+   row.append(l,act);list.append(row);
+  }
+  if(!buffs.length)list.append(el('p','등록한 버프가 없어요. 버프가 켜진 상태에서 "버프 등록"을 눌러 주세요.','muted compact'));
+ }
+ // ---- 등록: 오른쪽 위를 크게 보여 주고 아이콘을 드래그 ----
+ function openSetup(src,W,H){
+  const full=el('canvas');full.width=W;full.height=H;full.getContext('2d').drawImage(src,0,0,W,H);
+  const crop={x:Math.floor(W*0.45),y:0,w:W-Math.floor(W*0.45),h:Math.max(60,Math.floor(H*0.3))};
+  setup={full,crop,W,H};sel=null;
+  const cv=$('buffCanvas'),k=Math.min(3,Math.max(1,880/crop.w));cv.width=Math.round(crop.w*k);cv.height=Math.round(crop.h*k);setup.k=k;
+  drawSetup();$('buffSetup').hidden=false;$('buffSave').disabled=true;$('buffName').value=$('buffName').value||'마패의 축복';
+  $('buffSetup').scrollIntoView({block:'nearest'});
+ }
+ function drawSetup(){
+  const cv=$('buffCanvas'),x=cv.getContext('2d'),{full,crop,k}=setup;x.imageSmoothingEnabled=false;
+  x.drawImage(full,crop.x,crop.y,crop.w,crop.h,0,0,cv.width,cv.height);
+  if(sel){x.strokeStyle='#ff3b1f';x.lineWidth=2;x.strokeRect((sel.x-crop.x)*k,(sel.y-crop.y)*k,sel.w*k,sel.h*k);}
+ }
+ const toFull=e=>{const cv=$('buffCanvas'),r=cv.getBoundingClientRect();return {x:setup.crop.x+(e.clientX-r.left)*cv.width/r.width/setup.k,y:setup.crop.y+(e.clientY-r.top)*cv.height/r.height/setup.k};};
+ $('buffCanvas').onpointerdown=e=>{if(!setup)return;drag=toFull(e);$('buffCanvas').setPointerCapture(e.pointerId);};
+ $('buffCanvas').onpointermove=e=>{if(!drag)return;const p=toFull(e);sel={x:Math.round(Math.min(drag.x,p.x)),y:Math.round(Math.min(drag.y,p.y)),w:Math.round(Math.abs(p.x-drag.x)),h:Math.round(Math.abs(p.y-drag.y))};drawSetup();};
+ $('buffCanvas').onpointerup=()=>{drag=null;$('buffSave').disabled=!(sel&&sel.w>=8&&sel.h>=8);};
+ $('buffSave').onclick=async()=>{
+  if(!sel)return;
+  const c=el('canvas');c.width=sel.w;c.height=sel.h;c.getContext('2d').drawImage(setup.full,sel.x,sel.y,sel.w,sel.h,0,0,sel.w,sel.h);
+  const b={id:uid(),name:$('buffName').value.trim()||'버프',x:sel.x,y:sel.y,w:sel.w,h:sel.h,W:setup.W,H:setup.H,img:c.toDataURL('image/png'),on:true,digits:true};
+  buffs.push(b);save();await loadTpl(b);$('buffSetup').hidden=true;setup=null;
+  $('buffStatus').textContent=b.name+' 등록 완료 · "감시 시작"을 누르세요.';render();
+ };
+ $('buffCancel').onclick=()=>{$('buffSetup').hidden=true;setup=null;};
+ $('buffAdd').onclick=()=>{const f=frameSource();if(!f){$('buffStatus').textContent='먼저 위의 "게임 창 공유"를 눌러 게임 창을 고르세요. (또는 "이미지로 등록")';return;}openSetup(f.src,f.W,f.H);};
+ $('buffFile').onchange=()=>{const file=$('buffFile').files[0];if(!file)return;const im=new Image();im.onload=()=>openSetup(im,im.naturalWidth,im.naturalHeight);im.src=URL.createObjectURL(file);$('buffFile').value='';};
+ $('buffWatch').onclick=()=>{
+  if(watching){watching=false;stopTicker();ack();$('buffStatus').textContent='감시를 멈췄어요.';render();return;}
+  if(!frameSource()){$('buffStatus').textContent='먼저 위의 "게임 창 공유"를 눌러 주세요. 감시는 공유 중에만 돼요.';return;}
+  try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission();}catch(e){}
+  try{const a=beep.ctx||(beep.ctx=new AudioContext());a.resume();}catch(e){}
+  for(const b of buffs)st[b.id]={miss:0,chg:0,x:null,y:null,state:'wait'};
+  watching=true;lostFrames=0;startTicker();$('buffStatus').textContent='감시 중 · 1초마다 확인해요. 이 탭을 닫지 마세요 (다른 창을 봐도 괜찮아요).';render();
+ };
+ $('buffTest').onclick=()=>{siren();};
+ $('buffAck').onclick=ack;
+ Promise.all(buffs.map(loadTpl)).then(render);
+ return {tick,get buffs(){return buffs;},st,async add(b){buffs.push(b);await loadTpl(b);render();},start(){watching=true;},raise,ack,get alarmOn(){return !!alarm;}};
 })();
 </script>
 </body>
