@@ -243,9 +243,11 @@ section[data-fold].folded>:first-child h2,section[data-fold].folded>h2{margin-bo
 <div class="row actions">
 <button id="buffWatch" type="button" class="primary">감시 시작</button>
 <button id="buffTest" type="button">경고음 듣기</button>
+<button id="buffDiag" type="button">인식 진단</button>
 <label class="compact"><input type="checkbox" id="buffAuto"> 게임 창을 공유하면 자동으로 감시</label>
 </div>
 <p id="buffStatus" class="compact" role="status" style="margin:8px 0 6px;font-weight:600"></p>
+<pre id="buffDiagOut" class="compact" hidden style="white-space:pre-wrap;background:#f6f2ea;border-radius:8px;padding:8px 10px;margin:0 0 8px;font-size:12px"></pre>
 <div id="buffList" class="buff-list" aria-label="감시하는 사망 방지 버프"></div>
 <p class="compact muted" style="margin:8px 0 0">초록 = 지금 켜져 있음 · 빨강 = 사라짐. 버프 칸 아이콘이 실제 크기(32px)로 보여야 해요 (게임 창을 줄여서 공유하면 못 찾을 수 있어요).</p>
 </section>
@@ -1996,7 +1998,7 @@ const BUFF_LIB=[{"k": "mapae", "n": "마패의 축복", "d": "콰나 Proving Fie
    · 마패의 축복처럼 숫자가 있는 아이콘은 숫자가 바뀌면 → '숫자 바뀜' 경보
    타이머는 Worker로 돌려서 다른 창을 보고 있어도 멈추지 않는다. */
 const BW=(()=>{
- const THR=33,CORNER_THR=38,NEED=3,PREFKEY='quanah-buffwatch-v1';
+ const THR=33,CORNER_THR=26,NEED=3,PREFKEY='quanah-buffwatch-v1';
  document.body.append(document.getElementById('buffAlarm')); // 화면 맨 위 고정
  let opt={auto:true};try{Object.assign(opt,JSON.parse(localStorage.getItem(PREFKEY)||'{}'));}catch(e){}
  const saveOpt=()=>{try{localStorage.setItem(PREFKEY,JSON.stringify(opt));}catch(e){}};
@@ -2013,49 +2015,71 @@ const BW=(()=>{
  function qscore(D,DW,px,py,pts,limit){let s=0,n=0;const L=limit*3;for(let i=0;i<pts.length;i+=5){const j=((py+pts[i+1])*DW+px+pts[i])*4;s+=Math.abs(D[j]-pts[i+2])+Math.abs(D[j+1]-pts[i+3])+Math.abs(D[j+2]-pts[i+4]);n++;if((n&3)===0&&s>L*n)return 999;}return s/n/3;}
  function cornerPatch(D,DW,px,py,w,h){const o=[];for(let y=Math.floor(h*0.6);y<h;y++)for(let x=Math.floor(w*0.55);x<w;x++){const j=((py+y)*DW+px+x)*4;o.push(D[j],D[j+1],D[j+2]);}return o;}
  function cornerDiff(a,b){let s=0;for(let i=0;i<a.length;i++)s+=Math.abs(a[i]-b[i]);return s/a.length;}
+ const thr=()=>scale===1?THR:42;
  function find(b,D,DW,RW,RH,full){
-  if(b.pos){let best=null;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const px=b.pos.x+dx,py=b.pos.y+dy;if(px<0||py<0||px>RW-b.w||py>RH-b.h)continue;const v=score(D,DW,px,py,b.pts,THR*1.5);if(!best||v<best.v)best={x:px,y:py,v};}if(best&&best.v<THR)return best;}
+  if(b.pos){let best=null;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const px=b.pos.x+dx,py=b.pos.y+dy;if(px<0||py<0||px>RW-b.w||py>RH-b.h)continue;const v=score(D,DW,px,py,b.pts,THR*1.5);if(!best||v<best.v)best={x:px,y:py,v};}if(best&&best.v<thr())return best;}
   if(!full)return null;
   let best=null;
   for(let py=0;py<=RH-b.h;py++)for(let px=0;px<=RW-b.w;px++){
    if(qscore(D,DW,px,py,b.quick,60)>=60)continue; // 표본 몇 점으로 빠르게 거르기
    const v=score(D,DW,px,py,b.pts,THR*1.5);if(!best||v<best.v)best={x:px,y:py,v};
   }
-  return best&&best.v<THR?best:null;
+  return best&&best.v<thr()?best:null;
  }
+ const SCALES=[1,0.9,0.8,0.75,0.67,1.1,1.25,1.5]; // 화면 속 아이콘 크기 / 32px
+ let scale=1,scaleIdle=0,hold=0,prevSig=null;
+ function frameSig(f){const c=frameSig.c||(frameSig.c=el('canvas'));c.width=32;c.height=18;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(f.src,0,0,f.W,f.H,0,0,32,18);const d=x.getImageData(0,0,32,18).data;const g=new Float32Array(32*18);let m=0;for(let i=0;i<g.length;i++){g[i]=(d[i*4]+d[i*4+1]+d[i*4+2])/3;m+=g[i];}return {g,mean:m/g.length};}
  function tick(){
   if(!watching)return;tickN++;
   const f=frameSource();
   if(!f){if(++lostFrames>=NEED){watching=false;stopTicker();$('buffStatus').textContent='화면 공유가 꺼져서 감시를 멈췄어요.';render();}return;}
   lostFrames=0;
+  // 맵 이동 같은 화면 전환 감지: 화면 전체가 크게 바뀌거나 어두워지면 몇 초 동안 '사라짐' 판정을 쉼
+  const sig=frameSig(f);
+  if(prevSig){let d=0;for(let i=0;i<sig.g.length;i++)d+=Math.abs(sig.g[i]-prevSig.g[i]);d/=sig.g.length;if(d>22)hold=6;}
+  if(sig.mean<35)hold=6;
+  prevSig=sig;
+  const on0=lib.filter(b=>b.st==='on');
+  // 아이콘 크기 자동 찾기: 아무것도 못 찾는 동안 크기를 바꿔가며 찾아봄
+  let searching=false;
+  if(!on0.length&&!lib.some(b=>b.seen>0)){searching=true;const order=[opt.scale||1,...SCALES.filter(s=>s!==(opt.scale||1))];const ns=order[scaleIdle++%order.length];if(ns!==scale){scale=ns;for(const b of lib)b.pos=null;}}
+  else scaleIdle=0;
   const c=tick.c||(tick.c=el('canvas'));
   // 버프 칸: 화면 오른쪽 위 (가로 45%~끝, 세로 위쪽 30%)
-  const rx=Math.floor(f.W*0.45),RW=f.W-rx,RH=Math.max(80,Math.floor(f.H*0.3));
+  const rx=Math.floor(f.W*0.45),RW0=f.W-rx,RH0=Math.max(80,Math.floor(f.H*0.3));
+  const RW=Math.round(RW0/scale),RH=Math.round(RH0/scale);
   if(c.width!==RW||c.height!==RH){c.width=RW;c.height=RH;}
-  const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(f.src,rx,0,RW,RH,0,0,RW,RH);
+  const ctx=c.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingQuality='high';ctx.drawImage(f.src,rx,0,RW0,RH0,0,0,RW,RH);
   const D=ctx.getImageData(0,0,RW,RH).data;
-  {let s=0,n=0;for(let i=0;i<D.length;i+=4*97){s+=D[i]+D[i+1]+D[i+2];n++;}if(s/n/3<14){$('buffStatus').textContent='화면이 어두워요 (맵 이동 중?) · 잠깐 확인을 쉬어요';return;}}
-  lib.forEach((b,idx)=>{
-   if(!b.ready)return;
-   // 보이던 것은 매번 전체 확인, 안 보이던 것은 3초에 한 번씩 돌아가며 전체 탐색 (부담 줄이기)
-   const full=b.st!=='absent'||(tickN+idx)%3===0;
-   const m=find(b,D,RW,RW,RH,full);
+  {let s=0,n=0;for(let i=0;i<D.length;i+=4*97){s+=D[i]+D[i+1]+D[i+2];n++;}if(s/n/3<14){hold=6;$('buffStatus').textContent='화면이 어두워요 (맵 이동 중?) · 잠깐 확인을 쉬어요';return;}}
+  const holding=hold>0;if(hold>0)hold--;
+  const res=lib.map((b,idx)=>{
+   if(!b.ready)return null;
+   // 보이던 것은 매번 전체 확인, 안 보이던 것은 3초에 한 번씩 돌아가며 전체 탐색 (크기 찾는 중엔 전부)
+   const full=searching||b.st!=='absent'||(tickN+idx)%3===0;
+   return {b,full,m:find(b,D,RW,RW,RH,full)};
+  });
+  const onMissing=on0.filter(b=>!res[lib.indexOf(b)]?.m).length;
+  const allGone=on0.length>0&&onMissing===on0.length; // 켜진 게 한꺼번에 다 안 보이면 화면 문제일 가능성이 큼 → 더 오래 기다림
+  for(const r of res){
+   if(!r)continue;const {b,full,m}=r;
    if(m){
-    b.pos={x:m.x,y:m.y};b.miss=0;b.seen++;
+    b.pos={x:m.x,y:m.y};b.miss=0;b.seen++;scaleIdle=0;
     const cp=b.kind==='stack'?cornerPatch(D,RW,m.x,m.y,b.w,b.h):null;
-    if(b.st==='absent'||b.st==='gone'){if(b.seen>=2){b.st='on';b.corner=cp;}}
+    if(b.st==='absent'||b.st==='gone'){if(b.seen>=2){b.st='on';b.corner=cp;opt.scale=scale;saveOpt();}}
     else if(cp&&b.corner){
-     if(cornerDiff(cp,b.corner)>=CORNER_THR){if(++b.chg>=NEED){b.chg=0;b.corner=cp;raise(b.n+' 횟수 바뀜!','아이콘의 남은 횟수 숫자가 바뀌었어요. 죽음 방지를 한 번 썼을 수 있어요.');}}
+     if(holding){b.chg=0;}
+     else if(cornerDiff(cp,b.corner)>=CORNER_THR){if(++b.chg>=NEED){b.chg=0;b.corner=cp;raise(b.n+' 횟수 바뀜!','아이콘의 남은 횟수 숫자가 바뀌었어요. 죽음 방지를 한 번 썼을 수 있어요.');}}
      else b.chg=0;
     }
    }else if(full||b.st==='on'){
     b.seen=0;
-    if(b.st==='on'&&++b.miss>=NEED){b.st='gone';b.pos=null;raise(b.n+' 사라짐!','사망 방지 버프가 버프 칸에서 안 보여요. 사용됐거나 꺼졌을 수 있어요.');}
+    if(b.st==='on'&&!holding&&++b.miss>=(allGone?8:4)){b.st='gone';b.pos=null;raise(b.n+' 사라짐!','사망 방지 버프가 버프 칸에서 안 보여요. 사용됐거나 꺼졌을 수 있어요.');}
     if(b.st!=='on')b.pos=null;
    }
-  });
+  }
   const on=lib.filter(b=>b.st==='on');
-  $('buffStatus').textContent='감시 중 · '+(on.length?'지금 켜진 사망 방지: '+on.map(b=>b.n).join(', '):'버프 칸에서 사망 방지 버프를 아직 못 찾았어요')+' · '+new Date().toLocaleTimeString();
+  $('buffStatus').textContent=(holding?'화면 전환 중 · 잠깐 판정을 쉬어요 · ':'감시 중 · ')+(on.length?'지금 켜진 사망 방지: '+on.map(b=>b.n).join(', '):(searching?'버프 칸 아이콘 크기를 맞춰보는 중…':'버프 칸에서 사망 방지 버프를 아직 못 찾았어요'))+(scale!==1&&on.length?' · 아이콘 크기 ×'+scale:'')+' · '+new Date().toLocaleTimeString();
   render();
  }
  function siren(){
@@ -2083,7 +2107,7 @@ const BW=(()=>{
   try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission();}catch(e){}
   try{const a=beep.ctx||(beep.ctx=new AudioContext());a.resume();}catch(e){}
   for(const b of lib)Object.assign(b,{st:'absent',seen:0,miss:0,chg:0,pos:null,corner:null});
-  watching=true;lostFrames=0;tickN=0;startTicker();$('buffStatus').textContent='감시 시작 · 버프 칸을 찾는 중…';render();
+  watching=true;lostFrames=0;tickN=0;scale=opt.scale||1;scaleIdle=0;hold=0;prevSig=null;startTicker();$('buffStatus').textContent='감시 시작 · 버프 칸을 찾는 중…';render();
  }
  function stop(msg){watching=false;stopTicker();ack();$('buffStatus').textContent=msg||'감시를 멈췄어요.';render();}
  function render(){
@@ -2097,6 +2121,31 @@ const BW=(()=>{
  }
  $('buffWatch').onclick=()=>{if(watching){stop();return;}if(!frameSource()){$('buffStatus').textContent='먼저 위의 "게임 창 공유"를 눌러 주세요. 감시는 공유 중에만 돼요.';return;}start();};
  $('buffAuto').onchange=()=>{opt.auto=$('buffAuto').checked;saveOpt();};
+ $('buffDiag').onclick=()=>{
+  const f=frameSource(),out=$('buffDiagOut');out.hidden=false;
+  if(!f){out.textContent='화면 공유가 꺼져 있어요. "게임 창 공유"를 먼저 눌러 주세요.';return;}
+  out.textContent='진단 중…';
+  setTimeout(()=>{
+   const rx=Math.floor(f.W*0.45),RW0=f.W-rx,RH0=Math.max(80,Math.floor(f.H*0.3));
+   const lines=['공유 화면 크기 '+f.W+'×'+f.H+' · 버프 칸 검색 영역 x '+rx+'~'+f.W+', y 0~'+RH0];
+   const res={};
+   for(const s of [1,0.8,0.9,1.1,1.25,1.5,0.75]){ // s = 화면 속 아이콘 크기 / 32
+    const RW=Math.round(RW0/s),RH=Math.round(RH0/s),c=el('canvas');c.width=RW;c.height=RH;
+    const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(f.src,rx,0,RW0,RH0,0,0,RW,RH);
+    const D=x.getImageData(0,0,RW,RH).data;
+    for(const b of lib){if(!b.ready)continue;let best=null;
+     for(let py=0;py<=RH-b.h;py++)for(let px=0;px<=RW-b.w;px++){if(qscore(D,RW,px,py,b.quick,90)>=90)continue;const v=score(D,RW,px,py,b.pts,999);if(!best||v<best.v)best={v,x:px,y:py};}
+     if(best&&(!res[b.k]||best.v<res[b.k].v))res[b.k]={...best,s,n:b.n};}
+   }
+   const arr=Object.values(res).sort((a,b)=>a.v-b.v);
+   lines.push('아이콘별 가장 비슷한 곳 (점수가 '+THR+' 아래면 찾은 것, 낮을수록 비슷):');
+   for(const r of arr.slice(0,8))lines.push('  '+r.n+' : '+r.v.toFixed(1)+(r.s!==1?' (화면 아이콘 크기 ×'+r.s+')':'')+' 위치 '+(rx+Math.round(r.x*r.s))+','+Math.round(r.y*r.s));
+   lines.push('이 내용과 아래 저장된 버프 칸 그림을 보내주시면 맞춰볼게요.');
+   out.textContent=lines.join('\n');
+   const c=el('canvas');c.width=RW0;c.height=RH0;c.getContext('2d').drawImage(f.src,rx,0,RW0,RH0,0,0,RW0,RH0);
+   const a=el('a');a.href=c.toDataURL('image/png');a.download='buff-area.png';a.textContent='버프 칸 그림 저장 (buff-area.png)';a.style.display='block';a.style.marginTop='6px';out.append(a);
+  },30);
+ };
  $('buffTest').onclick=()=>siren();
  $('buffAck').onclick=ack;
  render();
