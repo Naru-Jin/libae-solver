@@ -79,6 +79,30 @@ details.settings>summary::before{content:'▸';display:inline-block;margin-right
 details.settings[open]>summary::before{transform:rotate(90deg)}
 details.settings .row{margin:6px 0}
 #captureStatus{margin:12px 0 6px;padding:9px 12px;border-radius:7px;background:var(--accent-soft);border:1px solid var(--accent-line);color:#6a3410;font-size:13px}
+#reportBtn{font-size:12.5px;padding:5px 11px}
+.rep-log{margin-left:8px;font-size:11.5px;padding:1px 8px;border-radius:999px;border:1px solid var(--line2);background:#fff;color:var(--muted);cursor:pointer}
+.rep-log:hover{color:var(--accent);border-color:var(--accent-line)}
+#reportPop{position:fixed;inset:0;z-index:70;background:rgba(35,32,27,.28);display:flex;align-items:flex-end;justify-content:flex-end;padding:20px}
+#reportPop[hidden]{display:none}
+.rep-card{width:min(440px,100%);max-height:calc(100vh - 40px);overflow:auto;background:var(--paper);border:1px solid var(--line2);border-radius:14px;box-shadow:0 18px 50px rgba(35,32,27,.28);padding:14px 16px 14px}
+.rep-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.rep-head strong{font-size:16px}
+.rep-x{border:0;background:none;font-size:16px;cursor:pointer;color:var(--muted);padding:4px 8px}
+.rep-top{display:flex;gap:10px;align-items:flex-start}
+#repImg{width:96px;max-height:150px;object-fit:contain;object-position:top;border:1px solid var(--line);border-radius:6px;background:#222;flex:none}
+.rep-read{font-size:13px;line-height:1.55;margin-top:2px;white-space:pre-line}
+.rep-parts{display:flex;flex-wrap:wrap;gap:6px}
+.rep-chip{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer;color:var(--ink2)}
+.rep-chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.rep-fix{margin-top:10px;padding:10px;border-radius:10px;background:var(--accent-soft);border:1px solid var(--accent-line);display:grid;gap:8px}
+.rep-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.rep-lab{font-size:12.5px;font-weight:700;min-width:72px}
+.rep-row select{font-size:13px;padding:3px 4px;max-width:118px}
+.rep-seg{display:flex;flex-wrap:wrap;gap:4px}.rep-seg button{border:1px solid var(--line2);background:#fff;border-radius:7px;padding:3px 9px;font-size:12.5px;cursor:pointer}
+.rep-seg button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.rep-memo{width:100%;margin-top:10px;padding:7px 9px;border:1px solid var(--line2);border-radius:8px;font:inherit;font-size:13px}
+.rep-consent{display:block;margin-top:8px}
+.rep-actions{display:flex;align-items:center;gap:8px;margin-top:12px}.rep-actions .rep-msg{flex:1;font-size:12.5px}
+.rep-msg.ok{color:var(--ok);font-weight:700}.rep-msg.bad{color:var(--bad);font-weight:700}
+@media (max-width:520px){#reportPop{align-items:stretch;padding:10px}}
 #scanLogBox{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#fbf8f2}
 #notice,#presetStatus{color:var(--warn);font-size:12.5px;margin:6px 0 0}#notice:empty,#presetStatus:empty{display:none}
 #readOptions{white-space:pre-wrap;color:var(--warn)}#captureFile{max-width:230px}
@@ -209,6 +233,7 @@ section[data-fold].folded>:first-child h2,section[data-fold].folded>h2{margin-bo
 <div class="row compact"><label><input type="checkbox" id="sockRule"> 소켓 조건 사용</label><span class="muted">소켓 3개가 모두 이 색이면 남김:</span><span id="sockColors"></span></div>
 </details>
 <p id="captureStatus" class="compact muted" role="status">이미지를 붙여넣어도 됩니다. 처음 인식할 때 인터넷이 필요합니다.</p>
+<div class="row" style="justify-content:flex-end;margin:-2px 0 4px"><button id="reportBtn" type="button" hidden>🙋 인식이 틀렸어요</button></div>
 <details id="scanLogBox" class="compact" open hidden><summary>스캔 기록 <span id="scanCount" class="muted"></span></summary><ol id="scanLog" style="margin:4px 0 8px;padding-left:20px;max-height:180px;overflow:auto"></ol></details>
 <div id="captureReview" hidden>
 <div class="capture-preview"><canvas id="captureCanvas" aria-label="캡처 이미지. 드래그해서 인식 영역 선택"></canvas><div id="captureRegion" hidden></div></div>
@@ -266,6 +291,17 @@ section[data-fold].folded>:first-child h2,section[data-fold].folded>h2{margin-bo
 </div>
 <footer class="muted compact">참고 <a href="https://freehtmlhost.com/3l-set-solver/" target="_blank" rel="noopener">영어 원본 3L Set Solver</a> · <a href="https://www.nexon.com/maplestory/news/update/47132/v-272-maplayer-one-patch-notes" target="_blank" rel="noopener">GMS v.272 공지</a></footer>
 </main>
+<div id="reportPop" hidden><div class="rep-card" role="dialog" aria-modal="true" aria-labelledby="repTitle">
+<div class="rep-head"><strong id="repTitle">어디가 틀렸나요?</strong><button id="repClose" type="button" class="rep-x" aria-label="닫기">✕</button></div>
+<div class="rep-top"><img id="repImg" alt="스캔한 툴팁"><div><div class="compact muted">앱이 읽은 결과</div><div id="repRead" class="rep-read"></div></div></div>
+<div class="compact muted" style="margin:10px 0 6px">틀린 곳을 눌러 주세요 (여러 개 가능)</div>
+<div id="repParts" class="rep-parts"></div>
+<div id="repFix" class="rep-fix" hidden></div>
+<input id="repMemo" type="text" maxlength="300" placeholder="하고 싶은 말 (선택)" class="rep-memo">
+<label class="compact rep-consent"><input type="checkbox" id="repConsent" checked> 툴팁 사진 같이 보내기 <span class="muted">(캐릭터 이름이 보일 수 있어요)</span></label>
+<div class="rep-actions"><span id="repMsg" class="rep-msg" role="status"></span><button id="repCancel" type="button">취소</button><button id="repSend" type="button" class="primary" disabled>신고 보내기</button></div>
+</div></div>
+
 <script>
 'use strict';
 const slots = ['모자','상의','하의','장갑','신발','망토'];
@@ -1104,6 +1140,7 @@ async function recognizeFrame(crop=null,auto=false){
   }
   $('rawText').textContent=raw;
   const gear=buildGear(best,auto);
+  if(gear||!auto||best?.options?.length){try{rememberScan(best,raw,gear);}catch(e){}}
   const secs=((performance.now()-t0)/1000).toFixed(1)+'초';
   if(auto){handleAutoResult(gear,best,secs);return;}
   if(gear?.needSlot){
@@ -1227,6 +1264,7 @@ let logAdded=0,logTotal=0;
 function logScan(kind,text){
  $('scanLogBox').hidden=false;
  const li=el('li',text);li.style.color=logColors[kind];
+ if(lastScanCtx&&reportUrl()){const ctx=lastScanCtx,b=el('button','틀렸어요','rep-log');b.type='button';b.title='이 스캔 결과가 틀렸으면 신고';b.onclick=()=>openReport(ctx);li.append(b);}
  $('scanLog').prepend(li);
  while($('scanLog').children.length>40)$('scanLog').lastChild.remove();
  logTotal++;if(kind==='ok')logAdded++;
@@ -1956,6 +1994,106 @@ $('useCapture').onclick=()=>{
 })();
 
 try{localStorage.removeItem('quanah-buffwatch-v1');localStorage.removeItem('quanah-buffs-v1');}catch(e){}
+/* ---------- 인식 신고 ("인식이 틀렸어요") ----------
+   스캔할 때마다 툴팁 사진·인식 원문·읽은 값을 기억해 두고, 사용자가 틀린 곳만 골라 정답을 고쳐 보내면
+   Google Apps Script(개발자 구글 시트/드라이브)로 전송한다. */
+const REPORT_URL='';
+const reportUrl=()=>{try{return localStorage.getItem('quanah-report-url')||REPORT_URL;}catch(e){return REPORT_URL;}};
+const APP_VER='2026-12-07';
+let lastScanCtx=null;
+function rememberScan(best,raw,gear){
+ let img='';
+ try{
+  const r=best?.tipRect;let x=0,y=0,w=shot.width,h=shot.height;
+  if(r){x=Math.max(0,Math.floor(r.x));y=Math.max(0,Math.floor(r.y));w=Math.min(shot.width-x,Math.ceil(r.w));h=Math.min(shot.height-y,Math.ceil(r.h));}
+  if(w>20&&h>20){const k=Math.min(1,1400/Math.max(w,h)),c=el('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(shot,x,y,w,h,0,0,c.width,c.height);img=c.toDataURL('image/jpeg',.88);}
+ }catch(e){}
+ lastScanCtx={t:Date.now(),img,raw:raw||'',best,gear:gear||null};
+ $('reportBtn').hidden=!reportUrl();
+ return lastScanCtx;
+}
+function scanRead(ctx){
+ const g=ctx.gear,b=ctx.best;
+ const slot=g?g.slot:(b?.slot??null);
+ const opts=(g?g.options:(b?.options||[])).map(o=>o.id||'other');
+ const sockets=(g?g.sockets:b?.sockets)||[];
+ const job=(g?g.job:b?.job)||null;
+ return {slot,lines:opts,sockets:[...sockets].slice(0,3),job};
+}
+const readText=r=>[
+ '부위 '+(r.slot!=null?slots[r.slot]:'못 읽음'),
+ '스킬 '+(r.lines.length?r.lines.map(l=>labels[l]||l).join(' / '):'못 읽음'),
+ '소켓 '+(r.sockets.length?sockText(r.sockets):'못 읽음'),
+ '직업군 '+(r.job?JOB_KO[r.job]:'못 읽음')].join(' · ');
+const REPORT_PARTS=[['slot','부위'],['lines','스킬 줄'],['sockets','소켓'],['job','직업군'],['none','아예 못 읽음'],['other','기타']];
+let repCtx=null,repSel=new Set(),repFix=null;
+function openReport(ctx){
+ if(!ctx){$('captureStatus').textContent='먼저 장비를 한 번 스캔해 주세요.';return;}
+ repCtx=ctx;repSel=new Set();const r=scanRead(ctx);
+ repFix={slot:r.slot,lines:[0,1,2].map(i=>r.lines[i]||''),sockets:[0,1,2].map(i=>r.sockets[i]||''),job:r.job||''};
+ $('repRead').textContent=readText(r).split(' · ').join(String.fromCharCode(10));
+ $('repImg').hidden=!ctx.img;if(ctx.img)$('repImg').src=ctx.img;
+ $('repMemo').value='';$('repConsent').checked=true;$('repMsg').textContent='';$('repMsg').className='rep-msg';
+ renderReport();$('reportPop').hidden=false;$('repClose').focus();
+}
+function closeReport(){$('reportPop').hidden=true;repCtx=null;}
+function renderReport(){
+ const chips=$('repParts');chips.replaceChildren();
+ for(const [k,t] of REPORT_PARTS){const b=el('button',t,'rep-chip');b.type='button';b.setAttribute('aria-pressed',repSel.has(k));
+  b.onclick=()=>{repSel.has(k)?repSel.delete(k):repSel.add(k);renderReport();};chips.append(b);}
+ const box=$('repFix');box.replaceChildren();
+ const row=(title,...kids)=>{const d=el('div',null,'rep-row');d.append(el('span',title,'rep-lab'),...kids);box.append(d);};
+ const sel=(opts,val,on)=>{const s=el('select');for(const [v,t] of opts){const o=el('option',t);o.value=v;s.append(o);}s.value=val;s.onchange=()=>on(s.value);return s;};
+ if(repSel.has('slot')){
+  const seg=el('div',null,'rep-seg');
+  slots.forEach((n,i)=>{const b=el('button',n);b.type='button';b.setAttribute('aria-pressed',repFix.slot===i);b.onclick=()=>{repFix.slot=i;renderReport();};seg.append(b);});
+  row('맞는 부위',seg);
+ }
+ if(repSel.has('lines')){
+  const opts=[['','(없음)'],...skills.map(([k,ko])=>[k,ko]),['other','기타 스킬']];
+  row('맞는 스킬',...[0,1,2].map(i=>sel(opts,repFix.lines[i],v=>repFix.lines[i]=v)));
+ }
+ if(repSel.has('sockets')){
+  const opts=[['','(없음)'],...SOCK_ALL.map(c=>[c,SOCK_KO[c]])];
+  row('맞는 소켓',...[0,1,2].map(i=>sel(opts,repFix.sockets[i],v=>repFix.sockets[i]=v)));
+ }
+ if(repSel.has('job'))row('맞는 직업군',sel([['','(모름)'],...Object.entries(JOB_KO)],repFix.job,v=>repFix.job=v));
+ box.hidden=!box.children.length;
+ $('repSend').disabled=!repSel.size;
+}
+function fixText(){
+ const p=[];
+ if(repSel.has('slot'))p.push('부위 '+(repFix.slot!=null?slots[repFix.slot]:'?'));
+ if(repSel.has('lines'))p.push('스킬 '+repFix.lines.filter(Boolean).map(l=>labels[l]||l).join(' / '));
+ if(repSel.has('sockets'))p.push('소켓 '+sockText(repFix.sockets.filter(Boolean)));
+ if(repSel.has('job'))p.push('직업군 '+(JOB_KO[repFix.job]||'모름'));
+ return p.join(' · ');
+}
+async function sendReport(){
+ const url=reportUrl();
+ if(!url){$('repMsg').textContent='아직 신고 받는 곳이 연결되지 않았어요. 개발자에게 알려 주세요.';$('repMsg').className='rep-msg bad';return;}
+ const ctx=repCtx,read=scanRead(ctx);
+ const fix={};for(const k of repSel)if(k in repFix)fix[k]=repFix[k];
+ const body=JSON.stringify({v:1,wrong:[...repSel].map(k=>REPORT_PARTS.find(p=>p[0]===k)[1]),read,fix,readText:readText(read),fixText:fixText(),memo:$('repMemo').value.trim(),
+  raw:ctx.raw,img:$('repConsent').checked?ctx.img:'',app:APP_VER+' '+(prefs.lang||''),ua:navigator.userAgent});
+ $('repSend').disabled=true;$('repMsg').textContent='보내는 중…';$('repMsg').className='rep-msg';
+ let ok=false;
+ try{const r=await fetch(url,{method:'POST',body});const j=await r.json().catch(()=>({ok:r.ok}));ok=!!j.ok;if(!ok)throw Error(j.error||'실패');}
+ catch(e){
+  // 브라우저가 응답을 못 읽게 막는 경우(CORS)에도 전송 자체는 되므로 한 번 더 '보내기만' 시도
+  try{await fetch(url,{method:'POST',mode:'no-cors',body});ok=true;}catch(e2){ok=false;}
+ }
+ if(ok){
+  $('repMsg').textContent='고마워요! 신고가 접수됐어요. 인식 개선에 쓸게요.';$('repMsg').className='rep-msg ok';
+  try{localStorage.setItem('quanah-report-n',String(+(localStorage.getItem('quanah-report-n')||0)+1));}catch(e){}
+  setTimeout(()=>{if(repCtx===ctx)closeReport();},1600);
+ }else{$('repMsg').textContent='보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';$('repMsg').className='rep-msg bad';$('repSend').disabled=false;}
+}
+$('reportBtn').onclick=()=>openReport(lastScanCtx);
+$('repClose').onclick=closeReport;$('repCancel').onclick=closeReport;
+$('reportPop').addEventListener('click',e=>{if(e.target===$('reportPop'))closeReport();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('reportPop').hidden)closeReport();});
+$('repSend').onclick=sendReport;
 </script>
 </body>
 </html>
