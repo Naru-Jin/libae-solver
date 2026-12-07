@@ -82,27 +82,54 @@ details.settings .row{margin:6px 0}
 #reportBtn{font-size:12.5px;padding:5px 11px}
 .rep-log{margin-left:8px;font-size:11.5px;padding:1px 8px;border-radius:999px;border:1px solid var(--line2);background:#fff;color:var(--muted);cursor:pointer}
 .rep-log:hover{color:var(--accent);border-color:var(--accent-line)}
-#reportPop{position:fixed;inset:0;z-index:70;background:rgba(35,32,27,.28);display:flex;align-items:flex-end;justify-content:flex-end;padding:20px}
+#reportPop{position:fixed;inset:0;z-index:70;background:rgba(35,32,27,.38);display:flex;align-items:center;justify-content:center;padding:20px}
 #reportPop[hidden]{display:none}
-.rep-card{width:min(440px,100%);max-height:calc(100vh - 40px);overflow:auto;background:var(--paper);border:1px solid var(--line2);border-radius:14px;box-shadow:0 18px 50px rgba(35,32,27,.28);padding:14px 16px 14px}
-.rep-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.rep-head strong{font-size:16px}
-.rep-x{border:0;background:none;font-size:16px;cursor:pointer;color:var(--muted);padding:4px 8px}
-.rep-top{display:flex;gap:10px;align-items:flex-start}
-#repImg{width:96px;max-height:150px;object-fit:contain;object-position:top;border:1px solid var(--line);border-radius:6px;background:#222;flex:none}
-.rep-read{font-size:13px;line-height:1.55;margin-top:2px;white-space:pre-line}
-.rep-parts{display:flex;flex-wrap:wrap;gap:6px}
-.rep-chip{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer;color:var(--ink2)}
+.rep-card{width:min(900px,100%);min-width:0;overflow:hidden;max-height:calc(100vh - 40px);display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line2);border-radius:16px;box-shadow:0 24px 60px rgba(35,32,27,.32)}
+.rep-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 20px 12px;border-bottom:1px solid var(--line)}.rep-head strong{font-size:18px;letter-spacing:-.02em}
+.rep-x{border:0;background:none;font-size:18px;cursor:pointer;color:var(--muted);padding:4px 8px;border-radius:8px}.rep-x:hover{background:#f1ece3}
+.rep-body{display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;padding:16px 20px;overflow:auto}
+.rep-imgwrap{display:flex;flex-direction:column;gap:4px;cursor:zoom-in;align-self:start;position:sticky;top:0}
+.rep-imgwrap[hidden]{display:none}
+#repImg{width:100%;max-height:360px;object-fit:contain;object-position:top;border:1px solid var(--line);border-radius:8px;background:#1c1c22}
+.rep-imgwrap.big{position:fixed;inset:20px;z-index:80;background:rgba(20,18,15,.88);padding:20px;border-radius:12px;cursor:zoom-out;align-items:center;justify-content:center}
+.rep-imgwrap.big #repImg{width:auto;max-width:100%;max-height:100%}.rep-imgwrap.big span{color:#ddd}
+.rep-table{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.rep-tr{display:grid;grid-template-columns:64px minmax(0,.85fr) minmax(0,1.9fr);align-items:start;gap:12px;padding:11px 14px;border-top:1px solid var(--line);background:#fff}
+.rep-tr:first-child{border-top:0}
+.rep-th{background:#f6f2ea;font-size:12px;font-weight:700;color:var(--muted);padding:8px 14px}
+.rep-tr.wrong{background:#fff7f0;box-shadow:inset 3px 0 0 var(--accent)}
+.rep-key{font-weight:700;font-size:13.5px;padding-top:3px}
+.rep-val{font-size:14px;padding-top:3px}.rep-tr.wrong .rep-val{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(180,50,42,.55)}
+.rep-miss{color:var(--bad);font-weight:700}
+.rep-lines{margin:0;padding-left:18px}.rep-lines li{line-height:1.6}
+.rep-socks{display:flex;flex-wrap:wrap;gap:8px}
+.rep-sock{display:inline-flex;align-items:center;gap:5px;font-weight:800;font-size:13px}
+.rep-sock i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);flex:none}
+.rep-sock.none{color:var(--muted);font-weight:600}
+.rep-fixcol{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
+.rep-ok{color:var(--ok);font-size:13px;font-weight:700}
+.rep-wrongbtn{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:5px 13px;font-size:13px;cursor:pointer;color:var(--ink2)}
+.rep-wrongbtn:hover{border-color:var(--accent);color:var(--accent)}
+.rep-undo{border:0;background:none;color:var(--muted);font-size:12px;cursor:pointer;padding:2px 4px;margin-left:auto}
+.rep-edit{display:grid;gap:6px;width:100%}
+.rep-seg{display:flex;flex-wrap:wrap;gap:5px}
+.rep-seg button{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:5px 11px;font-size:13px;cursor:pointer}
+.rep-seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.rep-line{display:flex;align-items:center;gap:8px}.rep-line select{flex:1;font-size:13.5px;padding:5px 6px;border-radius:7px;border:1px solid var(--line2);background:#fff}
+.rep-n{font-size:12px;color:var(--muted);font-weight:700;min-width:28px}
+.rep-sockrow{display:flex;flex-wrap:wrap;align-items:center;gap:3px}
+.rep-sw{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 6px;cursor:pointer}.rep-sw .rep-sock{font-size:12px;gap:4px}.rep-sw .rep-sock i{width:10px;height:10px}
+.rep-sw[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset;background:#fffdf8}
+.rep-extra{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.rep-chip{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;color:var(--ink2)}
 .rep-chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
-.rep-fix{margin-top:10px;padding:10px;border-radius:10px;background:var(--accent-soft);border:1px solid var(--accent-line);display:grid;gap:8px}
-.rep-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.rep-lab{font-size:12.5px;font-weight:700;min-width:72px}
-.rep-row select{font-size:13px;padding:3px 4px;max-width:118px}
-.rep-seg{display:flex;flex-wrap:wrap;gap:4px}.rep-seg button{border:1px solid var(--line2);background:#fff;border-radius:7px;padding:3px 9px;font-size:12.5px;cursor:pointer}
-.rep-seg button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
-.rep-memo{width:100%;margin-top:10px;padding:7px 9px;border:1px solid var(--line2);border-radius:8px;font:inherit;font-size:13px}
+.rep-foot{padding:12px 20px 16px;border-top:1px solid var(--line);background:#fbf8f2;border-radius:0 0 16px 16px}
+.rep-memo{width:100%;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;font:inherit;font-size:13.5px;background:#fff}
 .rep-consent{display:block;margin-top:8px}
-.rep-actions{display:flex;align-items:center;gap:8px;margin-top:12px}.rep-actions .rep-msg{flex:1;font-size:12.5px}
+.rep-actions{display:flex;align-items:center;gap:8px;margin-top:10px}.rep-actions .rep-msg{flex:1;font-size:13px}
+.rep-actions button{padding:8px 16px}
 .rep-msg.ok{color:var(--ok);font-weight:700}.rep-msg.bad{color:var(--bad);font-weight:700}
-@media (max-width:520px){#reportPop{align-items:stretch;padding:10px}}
+@media (max-width:700px){.rep-body{grid-template-columns:minmax(0,1fr);padding:12px}.rep-main{min-width:0}.rep-line select{min-width:0}.rep-imgwrap{position:static}#repImg{max-height:180px}.rep-tr{grid-template-columns:64px 1fr}.rep-fixcol{grid-column:1/-1}.rep-th span:last-child{display:none}#reportPop{padding:8px}}
 #scanLogBox{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#fbf8f2}
 #notice,#presetStatus{color:var(--warn);font-size:12.5px;margin:6px 0 0}#notice:empty,#presetStatus:empty{display:none}
 #readOptions{white-space:pre-wrap;color:var(--warn)}#captureFile{max-width:230px}
@@ -292,8 +319,17 @@ section[data-fold].folded>:first-child h2,section[data-fold].folded>h2{margin-bo
 <footer class="muted compact">참고 <a href="https://freehtmlhost.com/3l-set-solver/" target="_blank" rel="noopener">영어 원본 3L Set Solver</a> · <a href="https://www.nexon.com/maplestory/news/update/47132/v-272-maplayer-one-patch-notes" target="_blank" rel="noopener">GMS v.272 공지</a></footer>
 </main>
 <div id="reportPop" hidden><div class="rep-card" role="dialog" aria-modal="true" aria-labelledby="repTitle">
-<div class="rep-head"><strong id="repTitle">어디가 틀렸나요?</strong><button id="repClose" type="button" class="rep-x" aria-label="닫기">✕</button></div>
-<div class="rep-top"><img id="repImg" alt="스캔한 툴팁"><div><div class="compact muted">앱이 읽은 결과</div><div id="repRead" class="rep-read"></div></div></div>
+<div class="rep-head"><div><strong id="repTitle">어디가 틀렸나요?</strong><div class="compact muted">틀린 줄의 <b>✎ 틀렸어요</b>를 누르고 오른쪽에서 맞는 값을 골라 주세요.</div></div><button id="repClose" type="button" class="rep-x" aria-label="닫기">✕</button></div>
+<div class="rep-body">
+<div id="repImgWrap" class="rep-imgwrap" title="눌러서 크게 보기"><img id="repImg" alt="스캔한 툴팁"><span class="compact muted">스캔한 툴팁 · 눌러서 크게</span></div>
+<div class="rep-main"><div id="repTable" class="rep-table"></div><div id="repExtra" class="rep-extra"></div></div>
+</div>
+<div class="rep-foot">
+<input id="repMemo" type="text" maxlength="300" placeholder="하고 싶은 말 (선택)" class="rep-memo">
+<label class="compact rep-consent"><input type="checkbox" id="repConsent" checked> 툴팁 사진 같이 보내기 <span class="muted">(캐릭터 이름이 보일 수 있어요)</span></label>
+<div class="rep-actions"><span id="repMsg" class="rep-msg" role="status"></span><button id="repCancel" type="button">취소</button><button id="repSend" type="button" class="primary" disabled>신고 보내기</button></div>
+</div>
+</div></div></div>
 <div class="compact muted" style="margin:10px 0 6px">틀린 곳을 눌러 주세요 (여러 개 가능)</div>
 <div id="repParts" class="rep-parts"></div>
 <div id="repFix" class="rep-fix" hidden></div>
@@ -2026,40 +2062,74 @@ const readText=r=>[
  '소켓 '+(r.sockets.length?sockText(r.sockets):'못 읽음'),
  '직업군 '+(r.job?JOB_KO[r.job]:'못 읽음')].join(' · ');
 const REPORT_PARTS=[['slot','부위'],['lines','스킬 줄'],['sockets','소켓'],['job','직업군'],['none','아예 못 읽음'],['other','기타']];
-let repCtx=null,repSel=new Set(),repFix=null;
+const SOCK_TXT={red:'#c8322a',gray:'#4a505e',green:'#1f8a3c',purple:'#7f3fc4',blue:'#2563c9',prismatic:'#8a5a00'};
+let repCtx=null,repSel=new Set(),repFix=null,repRead=null;
 function openReport(ctx){
  if(!ctx){$('captureStatus').textContent='먼저 장비를 한 번 스캔해 주세요.';return;}
- repCtx=ctx;repSel=new Set();const r=scanRead(ctx);
+ repCtx=ctx;repSel=new Set();const r=repRead=scanRead(ctx);
  repFix={slot:r.slot,lines:[0,1,2].map(i=>r.lines[i]||''),sockets:[0,1,2].map(i=>r.sockets[i]||''),job:r.job||''};
- $('repRead').textContent=readText(r).split(' · ').join(String.fromCharCode(10));
- $('repImg').hidden=!ctx.img;if(ctx.img)$('repImg').src=ctx.img;
+ $('repImgWrap').hidden=!ctx.img;if(ctx.img)$('repImg').src=ctx.img;$('repImgWrap').classList.remove('big');
  $('repMemo').value='';$('repConsent').checked=true;$('repMsg').textContent='';$('repMsg').className='rep-msg';
  renderReport();$('reportPop').hidden=false;$('repClose').focus();
 }
 function closeReport(){$('reportPop').hidden=true;repCtx=null;}
+// 소켓 하나를 색 글씨 + 색 점으로
+function sockChip(c){
+ const s=el('span',null,'rep-sock');
+ if(!c){s.textContent='없음';s.classList.add('none');return s;}
+ const d=el('i');d.style.background=SOCK_CSS[c];s.append(d,el('span',c==='prismatic'?'흰색':SOCK_KO[c]));s.style.color=SOCK_TXT[c];return s;
+}
+function readCell(k){
+ const r=repRead,box=el('div',null,'rep-val');
+ const miss=()=>{box.append(el('span','못 읽음','rep-miss'));return box;};
+ if(k==='slot'){if(r.slot==null)return miss();box.append(el('b',slots[r.slot]));}
+ if(k==='lines'){if(!r.lines.length)return miss();const ol=el('ol',null,'rep-lines');for(const l of r.lines)ol.append(el('li',labels[l]||l));box.append(ol);}
+ if(k==='sockets'){if(!r.sockets.length)return miss();const w=el('div',null,'rep-socks');r.sockets.forEach(c=>w.append(sockChip(c)));box.append(w);}
+ if(k==='job'){if(!r.job)return miss();box.append(el('b',JOB_KO[r.job]));}
+ return box;
+}
+function seg(opts,val,on){const w=el('div',null,'rep-seg');for(const [v,t] of opts){const b=el('button',t);b.type='button';b.setAttribute('aria-pressed',v===val);b.onclick=()=>{on(v);renderReport();};w.append(b);}return w;}
+function fixCell(k){
+ const box=el('div',null,'rep-edit');
+ if(k==='slot')box.append(seg(slots.map((n,i)=>[i,n]),repFix.slot,v=>repFix.slot=v));
+ if(k==='lines'){
+  const opts=[['','(없음)'],...skills.map(([key,ko])=>[key,ko]),['other','기타 스킬']];
+  [0,1,2].forEach(i=>{const row=el('label',null,'rep-line');const s=el('select');for(const [v,t] of opts){const o=el('option',t);o.value=v;s.append(o);}s.value=repFix.lines[i];s.onchange=()=>{repFix.lines[i]=s.value;};row.append(el('span',(i+1)+'줄','rep-n'),s);box.append(row);});
+ }
+ if(k==='sockets'){
+  [0,1,2].forEach(i=>{
+   const row=el('div',null,'rep-sockrow');row.append(el('span',(i+1)+'번','rep-n'));
+   for(const c of [...SOCK_ALL,'']){
+    const b=el('button',null,'rep-sw');b.type='button';b.setAttribute('aria-pressed',repFix.sockets[i]===c);
+    b.title=c?SOCK_KO[c]:'없음';b.setAttribute('aria-label',(i+1)+'번 소켓 '+(c?SOCK_KO[c]:'없음'));
+    b.append(sockChip(c));
+    b.onclick=()=>{repFix.sockets[i]=c;renderReport();};row.append(b);
+   }
+   box.append(row);
+  });
+ }
+ if(k==='job')box.append(seg([...Object.entries(JOB_KO),['','모름']],repFix.job,v=>repFix.job=v));
+ return box;
+}
 function renderReport(){
- const chips=$('repParts');chips.replaceChildren();
- for(const [k,t] of REPORT_PARTS){const b=el('button',t,'rep-chip');b.type='button';b.setAttribute('aria-pressed',repSel.has(k));
-  b.onclick=()=>{repSel.has(k)?repSel.delete(k):repSel.add(k);renderReport();};chips.append(b);}
- const box=$('repFix');box.replaceChildren();
- const row=(title,...kids)=>{const d=el('div',null,'rep-row');d.append(el('span',title,'rep-lab'),...kids);box.append(d);};
- const sel=(opts,val,on)=>{const s=el('select');for(const [v,t] of opts){const o=el('option',t);o.value=v;s.append(o);}s.value=val;s.onchange=()=>on(s.value);return s;};
- if(repSel.has('slot')){
-  const seg=el('div',null,'rep-seg');
-  slots.forEach((n,i)=>{const b=el('button',n);b.type='button';b.setAttribute('aria-pressed',repFix.slot===i);b.onclick=()=>{repFix.slot=i;renderReport();};seg.append(b);});
-  row('맞는 부위',seg);
+ const t=$('repTable');t.replaceChildren();
+ const head=el('div',null,'rep-tr rep-th');head.append(el('span','항목'),el('span','앱이 읽은 결과'),el('span','맞는 값'));t.append(head);
+ for(const [k,name] of REPORT_PARTS.slice(0,4)){
+  const wrong=repSel.has(k),tr=el('div',null,'rep-tr'+(wrong?' wrong':''));
+  const right=el('div',null,'rep-fixcol');
+  if(wrong){
+   right.append(fixCell(k));
+   const undo=el('button','↺ 맞았어요','rep-undo');undo.type='button';undo.onclick=()=>{repSel.delete(k);renderReport();};right.append(undo);
+  }else{
+   const b=el('button','✎ 틀렸어요','rep-wrongbtn');b.type='button';b.setAttribute('aria-label',name+' 틀렸어요, 고치기');
+   b.onclick=()=>{repSel.add(k);renderReport();};right.append(el('span','✓ 맞음','rep-ok'),b);
+  }
+  tr.append(el('span',name,'rep-key'),readCell(k),right);t.append(tr);
  }
- if(repSel.has('lines')){
-  const opts=[['','(없음)'],...skills.map(([k,ko])=>[k,ko]),['other','기타 스킬']];
-  row('맞는 스킬',...[0,1,2].map(i=>sel(opts,repFix.lines[i],v=>repFix.lines[i]=v)));
- }
- if(repSel.has('sockets')){
-  const opts=[['','(없음)'],...SOCK_ALL.map(c=>[c,SOCK_KO[c]])];
-  row('맞는 소켓',...[0,1,2].map(i=>sel(opts,repFix.sockets[i],v=>repFix.sockets[i]=v)));
- }
- if(repSel.has('job'))row('맞는 직업군',sel([['','(모름)'],...Object.entries(JOB_KO)],repFix.job,v=>repFix.job=v));
- box.hidden=!box.children.length;
- $('repSend').disabled=!repSel.size;
+ const ex=$('repExtra');ex.replaceChildren(el('span','다른 문제','rep-n'));
+ for(const [k,name] of REPORT_PARTS.slice(4)){const b=el('button',name,'rep-chip');b.type='button';b.setAttribute('aria-pressed',repSel.has(k));b.onclick=()=>{repSel.has(k)?repSel.delete(k):repSel.add(k);renderReport();};ex.append(b);}
+ const n=repSel.size;
+ $('repSend').disabled=!n;$('repSend').textContent=n?'신고 보내기 ('+n+'곳)':'틀린 곳을 골라 주세요';
 }
 function fixText(){
  const p=[];
@@ -2090,9 +2160,10 @@ async function sendReport(){
  }else{$('repMsg').textContent='보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';$('repMsg').className='rep-msg bad';$('repSend').disabled=false;}
 }
 $('reportBtn').onclick=()=>openReport(lastScanCtx);
+$('repImgWrap').onclick=()=>$('repImgWrap').classList.toggle('big');
 $('repClose').onclick=closeReport;$('repCancel').onclick=closeReport;
 $('reportPop').addEventListener('click',e=>{if(e.target===$('reportPop'))closeReport();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('reportPop').hidden)closeReport();});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||$('reportPop').hidden)return;if($('repImgWrap').classList.contains('big'))$('repImgWrap').classList.remove('big');else closeReport();});
 $('repSend').onclick=sendReport;
 </script>
 </body>
