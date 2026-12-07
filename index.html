@@ -84,24 +84,24 @@ details.settings .row{margin:6px 0}
 .rep-log:hover{color:var(--accent);border-color:var(--accent-line)}
 #reportPop{position:fixed;inset:0;z-index:70;background:rgba(35,32,27,.38);display:flex;align-items:center;justify-content:center;padding:20px}
 #reportPop[hidden]{display:none}
-.rep-card{width:min(900px,100%);min-width:0;overflow:hidden;max-height:calc(100vh - 40px);display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line2);border-radius:16px;box-shadow:0 24px 60px rgba(35,32,27,.32)}
+.rep-card{width:min(980px,100%);min-width:0;overflow:hidden;max-height:calc(100vh - 40px);display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line2);border-radius:16px;box-shadow:0 24px 60px rgba(35,32,27,.32)}
 .rep-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 20px 12px;border-bottom:1px solid var(--line)}.rep-head strong{font-size:18px;letter-spacing:-.02em}
 .rep-x{border:0;background:none;font-size:18px;cursor:pointer;color:var(--muted);padding:4px 8px;border-radius:8px}.rep-x:hover{background:#f1ece3}
-.rep-body{display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;padding:16px 20px;overflow:auto}
+.rep-body{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:16px 20px;overflow:auto}
 .rep-imgwrap{display:flex;flex-direction:column;gap:4px;cursor:zoom-in;align-self:start;position:sticky;top:0}
 .rep-imgwrap[hidden]{display:none}
 #repImg{width:100%;max-height:360px;object-fit:contain;object-position:top;border:1px solid var(--line);border-radius:8px;background:#1c1c22}
 .rep-imgwrap.big{position:fixed;inset:20px;z-index:80;background:rgba(20,18,15,.88);padding:20px;border-radius:12px;cursor:zoom-out;align-items:center;justify-content:center}
 .rep-imgwrap.big #repImg{width:auto;max-width:100%;max-height:100%}.rep-imgwrap.big span{color:#ddd}
 .rep-table{border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.rep-tr{display:grid;grid-template-columns:64px minmax(0,.85fr) minmax(0,1.9fr);align-items:start;gap:12px;padding:11px 14px;border-top:1px solid var(--line);background:#fff}
+.rep-tr{display:grid;grid-template-columns:60px minmax(0,1fr) minmax(0,1.9fr);align-items:start;gap:12px;padding:11px 14px;border-top:1px solid var(--line);background:#fff}
 .rep-tr:first-child{border-top:0}
 .rep-th{background:#f6f2ea;font-size:12px;font-weight:700;color:var(--muted);padding:8px 14px}
 .rep-tr.wrong{background:#fff7f0;box-shadow:inset 3px 0 0 var(--accent)}
 .rep-key{font-weight:700;font-size:13.5px;padding-top:3px}
 .rep-val{font-size:14px;padding-top:3px}.rep-tr.wrong .rep-val{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(180,50,42,.55)}
 .rep-miss{color:var(--bad);font-weight:700}
-.rep-lines{margin:0;padding-left:18px}.rep-lines li{line-height:1.6}
+.rep-lines{margin:0;padding-left:18px}.rep-lines li{line-height:1.45;margin-bottom:3px}.rep-ko{font-size:12px;color:var(--muted)}
 .rep-socks{display:flex;flex-wrap:wrap;gap:8px}
 .rep-sock{display:inline-flex;align-items:center;gap:5px;font-weight:800;font-size:13px}
 .rep-sock i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);flex:none}
@@ -115,10 +115,10 @@ details.settings .row{margin:6px 0}
 .rep-seg{display:flex;flex-wrap:wrap;gap:5px}
 .rep-seg button{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:5px 11px;font-size:13px;cursor:pointer}
 .rep-seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
-.rep-line{display:flex;align-items:center;gap:8px}.rep-line select{flex:1;font-size:13.5px;padding:5px 6px;border-radius:7px;border:1px solid var(--line2);background:#fff}
+.rep-line{display:flex;align-items:center;gap:8px}.rep-line select{flex:1;min-width:0;width:100%;font-size:13.5px;padding:5px 6px;border-radius:7px;border:1px solid var(--line2);background:#fff}
 .rep-n{font-size:12px;color:var(--muted);font-weight:700;min-width:28px}
-.rep-sockrow{display:flex;flex-wrap:wrap;align-items:center;gap:3px}
-.rep-sw{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 6px;cursor:pointer}.rep-sw .rep-sock{font-size:12px;gap:4px}.rep-sw .rep-sock i{width:10px;height:10px}
+.rep-sockrow{display:flex;flex-wrap:wrap;align-items:center;gap:2px}
+.rep-sw{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 5px;cursor:pointer}.rep-sw .rep-sock{font-size:12px;gap:4px}.rep-sw .rep-sock i{width:10px;height:10px}
 .rep-sw[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset;background:#fffdf8}
 .rep-extra{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
 .rep-chip{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;color:var(--ink2)}
@@ -2058,10 +2058,12 @@ function scanRead(ctx){
 }
 const readText=r=>[
  '부위 '+(r.slot!=null?slots[r.slot]:'못 읽음'),
- '스킬 '+(r.lines.length?r.lines.map(l=>labels[l]||l).join(' / '):'못 읽음'),
+ '스킬 '+(r.lines.length?r.lines.map(l=>skillName(l)).join(' / '):'못 읽음'),
  '소켓 '+(r.sockets.length?sockText(r.sockets):'못 읽음'),
  '직업군 '+(r.job?JOB_KO[r.job]:'못 읽음')].join(' · ');
 const REPORT_PARTS=[['slot','부위'],['lines','스킬 줄'],['sockets','소켓'],['job','직업군'],['none','아예 못 읽음'],['other','기타']];
+const SKILL_EN=Object.fromEntries(skills.map(([k,,en])=>[k,en]));
+const skillName=k=>!k?'':k==='other'?'Other (기타)':SKILL_EN[k]?SKILL_EN[k]+' ('+labels[k]+')':(labels[k]||k);
 const SOCK_TXT={red:'#c8322a',gray:'#4a505e',green:'#1f8a3c',purple:'#7f3fc4',blue:'#2563c9',prismatic:'#8a5a00'};
 let repCtx=null,repSel=new Set(),repFix=null,repRead=null;
 function openReport(ctx){
@@ -2083,7 +2085,7 @@ function readCell(k){
  const r=repRead,box=el('div',null,'rep-val');
  const miss=()=>{box.append(el('span','못 읽음','rep-miss'));return box;};
  if(k==='slot'){if(r.slot==null)return miss();box.append(el('b',slots[r.slot]));}
- if(k==='lines'){if(!r.lines.length)return miss();const ol=el('ol',null,'rep-lines');for(const l of r.lines)ol.append(el('li',labels[l]||l));box.append(ol);}
+ if(k==='lines'){if(!r.lines.length)return miss();const ol=el('ol',null,'rep-lines');for(const l of r.lines){const li=el('li');const en=l==='other'?'Other':SKILL_EN[l]||labels[l]||l,ko=l==='other'?'기타':labels[l];li.append(el('span',en));if(ko&&ko!==en)li.append(el('span',' ('+ko+')','rep-ko'));ol.append(li);}box.append(ol);}
  if(k==='sockets'){if(!r.sockets.length)return miss();const w=el('div',null,'rep-socks');r.sockets.forEach(c=>w.append(sockChip(c)));box.append(w);}
  if(k==='job'){if(!r.job)return miss();box.append(el('b',JOB_KO[r.job]));}
  return box;
@@ -2093,7 +2095,7 @@ function fixCell(k){
  const box=el('div',null,'rep-edit');
  if(k==='slot')box.append(seg(slots.map((n,i)=>[i,n]),repFix.slot,v=>repFix.slot=v));
  if(k==='lines'){
-  const opts=[['','(없음)'],...skills.map(([key,ko])=>[key,ko]),['other','기타 스킬']];
+  const opts=[['','(없음)'],...skills.map(([key])=>[key,skillName(key)]),['other',skillName('other')]];
   [0,1,2].forEach(i=>{const row=el('label',null,'rep-line');const s=el('select');for(const [v,t] of opts){const o=el('option',t);o.value=v;s.append(o);}s.value=repFix.lines[i];s.onchange=()=>{repFix.lines[i]=s.value;};row.append(el('span',(i+1)+'줄','rep-n'),s);box.append(row);});
  }
  if(k==='sockets'){
@@ -2134,7 +2136,7 @@ function renderReport(){
 function fixText(){
  const p=[];
  if(repSel.has('slot'))p.push('부위 '+(repFix.slot!=null?slots[repFix.slot]:'?'));
- if(repSel.has('lines'))p.push('스킬 '+repFix.lines.filter(Boolean).map(l=>labels[l]||l).join(' / '));
+ if(repSel.has('lines'))p.push('스킬 '+repFix.lines.filter(Boolean).map(skillName).join(' / '));
  if(repSel.has('sockets'))p.push('소켓 '+sockText(repFix.sockets.filter(Boolean)));
  if(repSel.has('job'))p.push('직업군 '+(JOB_KO[repFix.job]||'모름'));
  return p.join(' · ');
