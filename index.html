@@ -1997,7 +1997,7 @@ try{localStorage.removeItem('quanah-buffwatch-v1');localStorage.removeItem('quan
 /* ---------- 인식 신고 ("인식이 틀렸어요") ----------
    스캔할 때마다 툴팁 사진·인식 원문·읽은 값을 기억해 두고, 사용자가 틀린 곳만 골라 정답을 고쳐 보내면
    Google Apps Script(개발자 구글 시트/드라이브)로 전송한다. */
-const REPORT_URL='';
+const REPORT_URL='https://script.google.com/macros/s/AKfycbw8cV2kGwJSxQkVJwp5XSjRvSNIwKXkMywMzyinlZM9JimGD2DMzgkM8UGe6-jOwRmQ/exec';
 const reportUrl=()=>{try{return localStorage.getItem('quanah-report-url')||REPORT_URL;}catch(e){return REPORT_URL;}};
 const APP_VER='2026-12-07';
 let lastScanCtx=null;
