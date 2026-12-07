@@ -171,6 +171,7 @@ section[data-fold].folded>:first-child h2,section[data-fold].folded>h2{margin-bo
 .buff-state[data-s="missing"],.buff-state[data-s="changed"]{background:#fde3df;color:#b4322a}
 #buffAlarm{position:fixed;left:0;right:0;top:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 16px;padding:16px;background:#c8261b;color:#fff;box-shadow:0 8px 30px rgba(120,20,10,.45);animation:buffPulse 1s infinite}
 #buffAlarm strong{font-size:22px}#buffAlarm span{font-size:14px}
+#buffAlarm[hidden]{display:none}
 #buffAlarm button{background:#fff;color:#c8261b;font-weight:800;border:0;padding:8px 16px;border-radius:8px;cursor:pointer}
 @keyframes buffPulse{50%{background:#8f150d}}
 @media (prefers-reduced-motion:reduce){#buffAlarm{animation:none}}
