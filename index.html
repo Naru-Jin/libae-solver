@@ -32,6 +32,9 @@ b,strong{font-weight:700}
 .lead{font-size:15px;color:var(--ink2);margin:0 0 16px;max-width:52ch}
 .hero-actions{display:flex;gap:8px;flex-wrap:wrap}
 .hero-side{border-left:1px solid var(--line2);padding-left:20px}
+.lang-switch{display:inline-flex;border:1px solid var(--line2);border-radius:999px;overflow:hidden;margin-bottom:10px}
+.lang-switch button{border:0;border-radius:0;background:transparent;padding:4px 12px;font-size:12.5px;color:var(--ink2);min-height:0;box-shadow:none}
+.lang-switch button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
 .side-title{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px}
 
 /* 카드 */
@@ -50,7 +53,9 @@ b,strong{font-weight:700}
 .steps li+li{border-left:1px solid var(--line)}
 .steps li::before{content:counter(s);position:absolute;left:14px;top:11px;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--accent);border:1.5px solid var(--accent)}
 .steps b{color:var(--ink)}
-.actions{gap:8px}.file-pick{margin-left:auto;color:var(--muted)}
+.actions{gap:8px}.file-pick{margin-left:auto;position:relative;cursor:pointer;font-weight:600;color:var(--ink);background:#fff;border:1px solid var(--line2);border-radius:7px;padding:7px 12px}
+.file-pick:hover{border-color:var(--accent-line)}.file-pick:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.file-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;border:0}
 
 /* 버튼·입력 */
 button,input,select{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line2);border-radius:7px;padding:7px 12px;transition:background .12s,border-color .12s}
@@ -254,7 +259,7 @@ section[data-fold].folded>:first-child h2,section[data-fold].folded>h2{margin-bo
 </ol>
 <div class="row actions">
 <button id="startShare">게임 창 공유</button><button id="autoScan" class="primary" disabled>자동 스캔 시작</button><button id="takeFrame" disabled>한 번 캡처 · F2</button><button id="endShare" disabled>공유 중지</button>
-<label class="compact file-pick">이미지 파일 <input id="captureFile" type="file" accept="image/*"></label>
+<label class="compact file-pick">🖼 이미지 파일 열기<input id="captureFile" type="file" accept="image/*"></label>
 </div>
 <p class="compact muted" style="margin:8px 0 0">이 페이지를 클릭한 상태에서 <kbd>F2</kbd> = 한 번 캡처, <kbd>F3</kbd> = 방금 추가한 장비 취소. 스크린샷을 붙여넣어도 돼요.</p>
 <details class="settings"><summary>스캔 설정</summary>
@@ -320,7 +325,7 @@ section[data-fold].folded>:first-child h2,section[data-fold].folded>h2{margin-bo
 </section>
 </div>
 </div>
-<footer class="muted compact">참고 <a href="https://freehtmlhost.com/3l-set-solver/" target="_blank" rel="noopener">영어 원본 3L Set Solver</a> · <a href="https://www.nexon.com/maplestory/news/update/47132/v-272-maplayer-one-patch-notes" target="_blank" rel="noopener">GMS v.272 공지</a> · 글자 인식 <a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener">Tesseract.js</a>(Apache-2.0) · 글꼴 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener">Pretendard</a>(OFL) · <a href="vendor/THIRD-PARTY-NOTICES.md" target="_blank" rel="noopener">오픈소스 고지</a></footer>
+<footer class="muted compact">참고 <a href="https://freehtmlhost.com/3l-set-solver/" target="_blank" rel="noopener">영어 원본 3L Set Solver</a> · <a href="https://www.nexon.com/maplestory/news/update/47132/v-272-maplayer-one-patch-notes" target="_blank" rel="noopener">GMS v.272 공지</a> · 글자 인식 <a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener">Tesseract.js</a>(Apache-2.0) · 글꼴 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener">Pretendard</a>(OFL) · <a href="vendor/THIRD-PARTY-NOTICES.md" target="_blank" rel="noopener">오픈소스 고지</a> · 팬이 만든 비공식 도구 (넥슨과 무관)</footer>
 </main>
 <div id="reportPop" hidden><div class="rep-card" role="dialog" aria-modal="true" aria-labelledby="repTitle">
 <div class="rep-head"><div><strong id="repTitle">어디가 틀렸나요?</strong><div class="compact muted">틀린 줄의 <b>✎ 틀렸어요</b>를 누르고 오른쪽에서 맞는 값을 골라 주세요.</div></div><button id="repClose" type="button" class="rep-x" aria-label="닫기">✕</button></div>
@@ -2109,7 +2114,7 @@ try{localStorage.removeItem('quanah-buffwatch-v1');localStorage.removeItem('quan
    Google Apps Script(개발자 구글 시트/드라이브)로 전송한다. */
 const REPORT_URL='https://script.google.com/macros/s/AKfycbw8cV2kGwJSxQkVJwp5XSjRvSNIwKXkMywMzyinlZM9JimGD2DMzgkM8UGe6-jOwRmQ/exec';
 const reportUrl=()=>{try{return localStorage.getItem('quanah-report-url')||REPORT_URL;}catch(e){return REPORT_URL;}};
-const APP_VER='2026-12-09b';
+const APP_VER='2026-12-09c';
 let lastScanCtx=null;
 function rememberScan(best,raw,gear){
  let img='';
@@ -2227,7 +2232,7 @@ async function sendReport(){
  ctx.sending=true;
  const fix={};for(const k of repSel)if(k in repFix)fix[k]=repFix[k];
  const body=JSON.stringify({v:1,wrong:[...repSel].map(k=>REPORT_PARTS.find(p=>p[0]===k)[1]),read,fix,readText:readText(read),fixText:fixText(),memo:$('repMemo').value.trim(),
-  raw:ctx.raw,img:$('repConsent').checked?ctx.img:'',app:APP_VER+' '+(prefs.lang||''),ua:navigator.userAgent});
+  raw:ctx.raw,img:$('repConsent').checked?ctx.img:'',app:APP_VER+' '+(prefs.lang||'')+' ui-'+(window.UI_LANG||'ko'),ua:navigator.userAgent});
  $('repSend').disabled=true;$('repMsg').textContent='보내는 중…';$('repMsg').className='rep-msg';
  let ok=false;
  try{const r=await fetch(url,{method:'POST',body});const j=await r.json().catch(()=>({ok:r.ok}));ok=!!j.ok;if(!ok)throw Error(j.error||'실패');}
@@ -2249,6 +2254,272 @@ $('repClose').onclick=closeReport;$('repCancel').onclick=closeReport;
 $('reportPop').addEventListener('click',e=>{if(e.target===$('reportPop'))closeReport();});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||$('reportPop').hidden)return;if($('repImgWrap').classList.contains('big'))$('repImgWrap').classList.remove('big');else closeReport();});
 $('repSend').onclick=sendReport;
+</script>
+<script>
+/* ===== 영어 화면 (English UI) =====
+   계산·스캔 코드는 그대로 두고, 화면에 보이는 글자만 영어로 바꿔 보여 준다.
+   - 언어: ?lang=en / ?lang=ko → 저장됨. 저장된 값이 없으면 브라우저 언어가 한국어일 때만 한국어.
+   - 번역 순서: 통째 문장(EX) → 통째 패턴(RX) → 부분 패턴(RXS) → 조각 문구(FR, 긴 것부터) → 숫자 단위
+   - 새 한국어 문구를 추가하면 여기에도 영어를 넣어 주세요. 빠지면 그 부분만 한국어로 보여요.
+   - 신고 내용(시트로 가는 데이터)은 화면이 아니라 코드에서 만들어지므로 그대로 한국어로 저장됨. */
+(()=>{
+const KEY='libae-ui-lang';
+let lang=null;
+try{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='ko'){lang=q;localStorage.setItem(KEY,q);}else lang=localStorage.getItem(KEY);}catch(e){}
+if(lang!=='en'&&lang!=='ko')lang=(navigator.languages||[navigator.language||'']).some(l=>/^ko/i.test(l))?'ko':'en';
+window.UI_LANG=lang;
+
+/* 언어 버튼 (데이터 관리 위) */
+const sw=document.createElement('div');sw.className='lang-switch';sw.setAttribute('role','group');sw.setAttribute('aria-label','Language');sw.dataset.noi18n='';
+for(const [v,t] of [['ko','한국어'],['en','English']]){
+ const b=document.createElement('button');b.type='button';b.textContent=t;b.lang=v;b.setAttribute('aria-pressed',String(v===lang));
+ b.onclick=()=>{
+  if(v===lang)return;
+  const sharing=!document.getElementById('endShare')?.disabled;
+  if(sharing&&!confirm(v==='en'?'화면 공유가 끊겨요. 영어로 바꿀까요?':'Screen sharing will stop. Switch to Korean?'))return;
+  try{localStorage.setItem(KEY,v);}catch(e){}
+  const u=new URL(location.href);u.searchParams.set('lang',v);location.replace(u.href);
+ };
+ sw.append(b);
+}
+document.querySelector('.hero-side')?.prepend(sw);
+if(lang!=='en')return;
+
+document.documentElement.lang='en';
+document.title='Libae Gear Calculator · 3L set & socket solver';
+document.querySelector('meta[name=description]')?.setAttribute('content','MapleStory GMS Libae\'s Supercharged gear: 18-line set and socket set calculator that reads tooltips automatically.');
+
+const HAN=/[가-힣]/;
+const SHORT={'빨':'R','검':'Bk','초':'G','보':'P','파':'Bl','흰':'W'};
+const shortSeq=s=>[...s].map(c=>SHORT[c]||c).join('+');
+
+/* 통째 문장 */
+const EX={
+'리베 장비 계산기':'Libae Gear Calculator',
+'스캔 시작하기':'Start scanning','소켓 조합 보기':'Socket set','18줄 조합 보기':'18-line set','보유 장비 보기':'My gear',
+'데이터 관리':'Your data','자동 백업 폴더 선택':'Auto-backup folder','백업 내보내기':'Export backup','백업 불러오기':'Import backup',
+'장비 목록은 이 브라우저에만 저장돼요. 다른 기기로 옮길 땐 백업을 쓰세요.':'Your gear list is stored only in this browser — nothing is uploaded. Use a backup to move it to another PC.',
+'게임 툴팁 스캔':'Scan game tooltips','GMS 영어 툴팁':'GMS tooltips',
+'게임 창 공유':'Share game window','자동 스캔 시작':'Start auto scan','한 번 캡처 · F2':'Capture once · F2','공유 중지':'Stop sharing','🖼 이미지 파일 열기':'🖼 Open image',
+'스캔 설정':'Scan settings','부위를 못 읽으면':'If the slot can’t be read',
+'장비 등록란에서 고른 부위로 추가':'add it to the slot selected under Add gear','추가하지 말고 직접 고르기':'don’t add — let me pick',
+'스킬 장비는 3줄만 추가 (1~2줄이어도 소켓 3개가 맞으면 소켓 장비로 남김)':'Keep only 3-line skill gear (1–2 line items are still kept as socket gear if all 3 sockets match)',
+'이미 등록된 같은 장비는 건너뛰기':'Skip items already in the list','소리 알림':'Sound alerts','볼륨':'Volume',
+'스킬 딩동 듣기':'Play “keep” sound','소켓 띠리링 듣기':'Play “socket” sound','삐삐 듣기':'Play “discard” sound','빵빠레 듣기':'Play fanfare',
+'스킬 장비로 안 쓰는 스킬 (최적 조합의 목표 세트에 없는 스킬 · 목표를 바꾸면 자동으로 바뀜 · 소켓 판정은 그대로):':'Skills not used for skill gear (anything outside your goal set · updates when you change the goal · socket judging unaffected):',
+'소켓 조건 사용':'Use socket rule','소켓 3개가 모두 이 색이면 남김:':'Keep if all 3 sockets are among:',
+'이미지를 붙여넣어도 됩니다. 처음 인식할 때 인터넷이 필요합니다.':'You can also paste a screenshot (Ctrl+V).',
+'🙋 인식이 틀렸어요':'🙋 Misread? Report it','스캔 기록':'Scan log',
+'인식이 잘 안 되면 이미지에서 왼쪽 툴팁만 드래그한 뒤 다시 읽으세요.':'If reading fails, drag over just the left tooltip in the image and read again.',
+'선택 영역 다시 읽기':'Re-read selection','장비 등록란에 채우기':'Fill “Add gear” form','인식된 원문 보기 (문제 신고용)':'Show raw OCR text (for bug reports)',
+'최적 소켓 조합':'Best socket set','주 스탯':'Main stat','직접 추가':'Add manually','추가':'Add','소켓 장비 목록':'Socket gear list',
+'소켓 색이 실제와 다르면 색 칸을 눌러 바꿀 수 있어요 (누를 때마다 다음 색).':'If a color is wrong, click it to change it (each click cycles to the next color).',
+'장비 등록':'Add gear','장비에 붙은 옵션을 최대 3줄 선택하세요. 목표 외 옵션은 ‘기타’로 입력할 수 있어요.':'Pick up to 3 lines on the item. Lines outside your goal can be entered as “Other”.',
+'스타포스':'Star Force','취소':'Cancel','장비 추가':'Add gear',
+'보유 장비 · Your 3L Gear':'Your 3L Gear','목표에 안 쓰는 장비 정리':'Remove gear the goal doesn’t use','중복 정리':'Remove duplicates','선택 장비 외 모두 삭제':'Delete all but the best set',
+'최적 조합 · Best Set':'Best Set','다시 계산':'Recalculate','목표 세트':'Goal set','내 목표':'My goals','목표 추가 · 편집':'Add / edit a goal',
+'옵션마다 원하는 줄 수를 0~3으로 지정하세요. 총 18줄까지 설정할 수 있어요.':'Set 0–3 lines for each option, up to 18 lines in total.',
+'이 목표 적용':'Apply this goal','내 목표로 저장':'Save to my goals',
+'어디가 틀렸나요?':'What was wrong?','스캔한 툴팁 · 눌러서 크게':'Scanned tooltip · click to enlarge','툴팁 사진 같이 보내기':'Include the tooltip image','(캐릭터 이름이 보일 수 있어요)':'(your character name may be visible)','신고 보내기':'Send report',
+'고른 폴더에 장비 목록이 바뀔 때마다 자동으로 저장해요':'Saves your gear list to the chosen folder every time it changes',
+'캡처 이미지. 드래그해서 인식 영역 선택':'Captured image. Drag to select the area to read','장비 이름 · 선택':'Item name · optional','장비 이름':'Item name',
+'지금 목표 세트에 없는 스킬이 붙은 장비 지우기':'Remove gear with skills outside the current goal set','장비가 바뀌면 자동으로 다시 계산돼요':'Recalculates automatically when your gear changes',
+'목표 이름':'Goal name','메모 · 선택':'Note · optional','목표 메모':'Goal note','닫기':'Close','눌러서 크게 보기':'Click to enlarge','스캔한 툴팁':'Scanned tooltip','하고 싶은 말 (선택)':'Anything to add? (optional)',
+'A. 333333 세트':'A. 333333 set','B. 3333111111 세트':'B. 3333111111 set',
+'차원 도약·화이트 홀·레지스트리·공마·크뎀·데미지를 각 3줄':'3 lines each: Dimensional Leap, White Hole, Registry, ATT/M.ATT, Crit DMG, Damage',
+'차원 도약·화이트 홀·레지스트리·공마 각 3줄, 직업 5종 1줄씩, 크뎀 1줄':'3 lines each: Leap, White Hole, Registry, ATT/M.ATT · 1 line of each of the 5 classes · 1 line Crit DMG',
+'6스킬 각 3줄':'6 skills × 3','4스킬 3줄 + 1줄 6개':'4 × 3 + six × 1','직접 입력':'Custom','저장 안 된 목표':'not saved','직접 입력한 목표':'custom goal','기본':'built-in',
+'목표 옵션은 총 1~18줄이어야 합니다.':'A goal must total 1–18 lines.','올바른 계산기 백업 파일을 선택하세요.':'Please choose a valid backup file from this calculator.','백업에 올바르지 않은 장비가 있습니다.':'The backup contains invalid gear.',
+'저장 데이터를 읽지 못했습니다. 백업 파일이 있다면 불러오세요.':'Couldn’t read saved data. Import a backup if you have one.','브라우저 저장을 사용할 수 없습니다. 백업을 내보내세요.':'Browser storage is unavailable. Please export a backup.',
+'장비 수정':'Edit gear','수정 저장':'Save changes','최대 3줄입니다. 선택한 옵션을 눌러 해제하세요.':'Max 3 lines. Click a selected line to remove it.',
+'목표에 없는 줄. 같은 장비에 여러 줄을 입력할 수 있어요.':'A line that isn’t in your goal. You can add it more than once.',
+'아직 없어요.':'None yet.','수정':'Edit','삭제':'Delete','이 장비를 삭제할까요?':'Delete this item?','스타포스는 0~30 사이 정수로 입력하세요.':'Star Force must be a whole number from 0 to 30.',
+'장비를 수정했습니다.':'Gear updated.','장비를 추가했습니다.':'Gear added.','적용 중':'Applied','적용':'Apply','편집':'Edit','이 목표를 삭제할까요?':'Delete this goal?',
+'각 옵션은 0~3 사이 정수로 입력하세요.':'Each option must be a whole number from 0 to 3.','입력한 목표를 적용했습니다.':'Applied the goal you entered.','목표 이름을 입력하세요.':'Enter a goal name.','목표를 저장하고 적용했습니다.':'Goal saved and applied.',
+'현재 장비와 내 목표을 백업 내용으로 교체할까요?':'Replace your current gear and goals with the backup?','백업을 불러왔습니다.':'Backup imported.','불러오기 실패':'Import failed',
+'목표 달성률':'Goal progress','모든 목표를 달성했어요.':'All goals reached!','다음 3줄 장비 1개로 완성될 경우의 수':'Ways your next 3-line item could finish the set',
+'부위별 (많을수록 그 부위에서 나올 확률이 높아요)':'By slot (higher = more likely from that slot)','지금 장비로는 1개만 더 얻어서는 완성이 안 돼요. 2개 이상 더 필요해요.':'One more item can’t finish it yet — you need at least 2 more.',
+'선택된 장비':'Selected gear','등록된 장비가 없어요.':'No gear added yet.','미등록':'empty','보유 장비의 조합을 계산 중입니다…':'Calculating the best combination of your gear…',
+'장비명':'item name','부위 표기':'slot label','부위 미인식 → 등록란 선택 부위':'slot not read → used the slot selected under Add gear',
+'인식 모듈을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.':'Couldn’t load the text-recognition module. Check your internet connection.','인식 모듈 준비 중':'Preparing text recognition',
+'툴팁 읽는 중':'Reading tooltip','취소할 자동 추가 장비가 없습니다.':'Nothing auto-added to undo.','아직 이전 캡처를 읽는 중이에요.':'Still reading the previous capture.','툴팁 인식 준비 중…':'Preparing tooltip reading…',
+'자동 스캔 중':'Auto scanning','자동 스캔':'Auto scan','읽는 중':'reading','부위 직접 선택':'pick slot manually','왼쪽 툴팁':'Left tooltip',
+'캡처한 화면이 비어 있어요. 게임 창이 최소화돼 있지 않은지 확인하고 다시 공유하세요.':'The captured screen is blank. Make sure the game window isn’t minimized, then share it again.',
+'이 브라우저에서는 화면 공유를 사용할 수 없어요. Edge나 Chrome을 쓰거나 이미지를 입력하세요.':'Screen sharing isn’t available in this browser. Use Chrome or Edge, or load an image.',
+'공유가 종료됐습니다.':'Sharing stopped.',
+'게임 창 공유 중 · "자동 스캔 시작"을 누르면 게임에서 장비에 마우스만 올리면 돼요. (수동: 이 페이지에서 F2)':'Sharing the game window · Click “Start auto scan”, then just hover over items in the game. (Manual: press F2 on this page)',
+'먼저 "게임 창 공유"를 눌러 게임 창을 선택하세요.':'First click “Share game window” and choose the game window.','F2 감지 · 화면 캡처 중…':'F2 pressed · capturing the screen…',
+'🎉 18줄 완성!':'🎉 18 lines complete!','🎉 소켓 조합 완성!':'🎉 Socket set complete!','최적 조합 카드에서 장비 구성을 확인하세요.':'See the Best Set card for your setup.','흰색 4부위 + 6부위 소켓이 모두 맞춰졌어요.':'White on 4 slots and sockets on all 6 slots are done.',
+'틀렸어요':'Wrong?','이 스캔 결과가 틀렸으면 신고':'Report this scan if it was read wrong','소켓 하나 빼기':'Remove a socket','소켓 하나 더하기':'Add a socket','이 색이 맞아요 → 판정':'Colors are right → judge',
+'직접 고침':'fixed by you','직접 확인':'confirmed by you','🙋 고친 내용 신고하기 (인식 개선용)':'🙋 Report your fix (helps improve reading)',
+'소켓 색이 애매해요. 맞게 고친 뒤 눌러 주세요:':'Socket colors are unclear. Fix them if needed, then click:','소켓을 못 읽었어요. 직접 골라 주세요:':'Couldn’t read the sockets. Pick them yourself:',
+'🙋 틀렸어요':'🙋 Wrong?','자동 스캔 중지':'Stop auto scan',
+'자동 스캔 중 · 게임으로 돌아가 장비에 마우스를 올리세요. (딩동 = 스킬 장비로 남김, 띠리링 = 소켓 장비로만 남김, 띵 = 이미 있음, 삐삐 = 분해)':'Auto scanning · go back to the game and hover over items. (ding-dong = keep as skill gear, trill = keep as socket gear only, ding = already listed, beep-beep = disassemble)',
+'완성되면 이렇게 알려줘요 (미리 듣기)':'This plays when you complete a set (preview)','없음':'none','(없음)':'(none)',
+'목표 조합 완성!':'Goal set complete!','✓ 최대한 고르게 맞춤':'✓ As even as possible','📌 고정':'📌 Locked','📌 고정 풀기':'📌 Unlock','고정':'Lock',
+'고정을 풀면 이 부위도 다시 최적 조합에서 골라요.':'Unlocking lets the solver pick this slot again.','이미 끼워서 바꿀 수 없는 장비면 고정하세요. 이 부위는 이 장비로 두고 나머지 부위만 고르게 맞춰요.':'Lock items you’ve already equipped and can’t swap. This slot stays as-is and only the other slots are balanced.',
+'★ 조합에 사용':'★ In set','예비':'Spare','✕ 조건 안 맞음':'✕ Doesn’t qualify','직업 미확인':'class unknown','소켓 빼기':'Remove from sockets',
+'소켓 목록에서만 빼요. 스킬 장비는 보유 장비에 그대로 남아요.':'Removes it from the socket list only. The skill gear stays in Your 3L Gear.',
+'필요 없는 스킬이 붙은 장비가 없어요.':'No gear with unneeded skills.','중복 장비가 없어요.':'No duplicates found.',
+'자동 백업 실패 · 버튼을 눌러 다시 연결하세요':'Auto-backup failed · click the button to reconnect','자동 백업 다시 연결':'Reconnect auto-backup','자동 백업 꺼짐':'Auto-backup off','자동 백업 폴더 바꾸기':'Change auto-backup folder',
+'브라우저를 다시 열어서 한 번 눌러줘야 해요':'After reopening the browser, click once to resume','이미지를 열 수 없어요.':'Couldn’t open the image.',
+'이 창에서는 화면 공유를 쓸 수 없어요(미리보기 창일 수 있어요). 파일을 크롬이나 엣지로 직접 열어 주세요.':'Screen sharing isn’t available in this window (it may be a preview). Open the site directly in Chrome or Edge.',
+'준비 완료 · "게임 창 공유"를 누르고 게임 창을 고른 뒤, 툴팁을 띄우고 이 페이지를 클릭한 상태에서 F2를 누르세요.':'Ready · Click “Share game window”, pick the game window, show a tooltip, then press F2 with this page focused.',
+'장비 등록란의 현재 입력을 캡처 결과로 바꿀까요?':'Replace what’s in “Add gear” with the capture result?','펼치기 ▾':'Expand ▾','접기 ▴':'Collapse ▴',
+'부위':'Slot','스킬 줄':'Skill lines','소켓':'Sockets','직업군':'Class','아예 못 읽음':'Couldn’t read anything','Other (기타)':'Other',
+'먼저 장비를 한 번 스캔해 주세요.':'Scan an item first.','이 스캔은 이미 신고했어요. 고마워요!':'You already reported this scan. Thanks!',
+'모름':'unknown','항목':'Field','앱이 읽은 결과':'What the app read','맞는 값':'Correct value','↺ 맞았어요':'↺ It was right','✎ 틀렸어요':'✎ Wrong','✓ 맞음':'✓ Correct','다른 문제':'Other problem',
+'이미 신고했어요':'Already reported','틀린 곳을 골라 주세요':'Pick what was wrong','아직 신고 받는 곳이 연결되지 않았어요. 개발자에게 알려 주세요.':'Reporting isn’t connected yet. Please let the developer know.',
+'보내는 중…':'Sending…','실패':'failed','고마워요! 신고가 접수됐어요. 인식 개선에 쓸게요.':'Thanks! Report received — it’ll be used to improve reading.','보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.':'Couldn’t send. Check your connection and try again.',
+'빨':'R','검':'Bk','초':'G','보':'P','파':'Bl','흰':'W','색 비율':'Color ratio'
+};
+/* 통째 패턴 (어순이 달라서 문장 전체를 다시 씀) */
+const pl=(n,w)=>n+' '+w+(+String(n).replace(/,/g,'')===1?'':'s');
+const RX=[
+[/^옵션 (\d)$/,(m,a)=>'Line '+a],
+[/^\((\d+) · 이 목표에 쓰는 장비 (\d+)\)$/,(m,a,b)=>'('+a+' · '+b+' used by this goal)'],
+[/^총 (\d+)줄 · 목표에 없는 스킬이 붙은 장비는 스킬 장비로 안 써요$/,(m,a)=>a+' lines total · gear with skills outside the goal isn’t used as skill gear'],
+[/^최적 조합의 장비 (\d+)개를 남기고, 나머지 (\d+)개를 삭제할까요\? 삭제한 장비는 복구할 수 없습니다\.$/,(m,a,b)=>'Keep the '+pl(a,'item')+' in the best set and delete the other '+b+'? Deleted gear can’t be recovered.'],
+[/^최적 조합 외 장비 (\d+)개를 삭제했습니다\.$/,(m,a)=>'Deleted '+pl(a,'item')+' not in the best set.'],
+[/^미등록 부위 (\d+)개$/,(m,a)=>pl(a,'empty slot')],
+[/^목표 (\d+)줄이 남았어요\.$/,(m,a)=>pl(a,'line')+' to go.'],
+[/^장비 (\d+)개 → (\d+)개: ([\s\S]*)$/,(m,a,b,c)=>'Gear '+a+' → '+b+': '+tr(c)],
+[/^경우의 수 (\d+) → (\d+) \(\+(\d+)\) 늘었어요$/,(m,a,b,c)=>'ways '+a+' → '+b+' (+'+c+')'],
+[/^경우의 수 (\d+) → (\d+) \((-\d+)\)$/,(m,a,b,c)=>'ways '+a+' → '+b+' ('+c+')'],
+[/^경우의 수 그대로 \((\d+)\) · 최근 장비는 18줄로 가는 새 조합을 만들지 못했어요$/,(m,a)=>'ways unchanged ('+a+') · your latest item didn’t open a new path to 18 lines'],
+[/^평균 3줄 장비 약 ([\d.,]+)개에 한 번 · 30개 더 모으면 적어도 (\d+)% \(모을수록 경우의 수가 늘어서 실제로는 더 빨라요\)$/,(m,a,b)=>'On average about 1 in '+a+' three-line items · at least '+b+'% within 30 more (faster in practice, since the ways grow as you collect)'],
+[/^([\s\S]+) 자동 추가를 취소했습니다\.$/,(m,a)=>'Undid auto-add: '+tr(a)],
+[/^필요 없는 스킬\((.+)\)이 있어서 보유 장비에 넣지 않았어요\. \(캡처 패널 설정에서 바꿀 수 있어요\)$/,(m,a)=>'Not added: it has unneeded skills ('+tr(a)+'). (You can change this in Scan settings.)'],
+[/^지금 목표\((.*)\)에 없는 스킬이 붙은 장비 (\d+)개를 보유 장비에서 지울까요\? 다른 목표 세트로 바꾸면 다시 필요할 수 있어요\. 소켓이 맞는 장비는 소켓 장비로 옮겨요\.$/,(m,a,b)=>'Remove '+pl(b,'item')+' with skills outside your current goal ('+tr(a)+')? You may need them again if you switch goal sets. Items with matching sockets move to socket gear.'],
+[/^장비 (\d+)개를 지웠어요(?: \(소켓 장비로 (\d+)개 옮김\))?\.$/,(m,a,b)=>'Removed '+pl(a,'item')+(b?' ('+b+' moved to socket gear)':'')+'.'],
+[/^중복 장비 (\d+)개를 자동으로 정리했어요\.$/,(m,a)=>'Automatically removed '+pl(a,'duplicate')+'.'],
+[/^중복 장비 (\d+)개를 정리했어요\.$/,(m,a)=>'Removed '+pl(a,'duplicate')+'.'],
+[/^부위와 스킬 (\d+)줄을 채웠어요\. 부위가 맞는지 확인하고 스타포스를 입력한 뒤 장비 추가를 누르세요\.$/,(m,a)=>'Filled in the slot and '+pl(a,'skill line')+'. Check the slot, enter Star Force, then click Add gear.'],
+[/^스킬 (\d+)줄은 읽었지만 부위를 못 찾았어요\. 등록란에 채우기를 누르고 부위를 고르세요\. \(([\d.]+)초\)$/,(m,a,b)=>'Read '+pl(a,'skill line')+' but couldn’t find the slot. Click “Fill Add gear form” and pick the slot. ('+b+'s)'],
+[/^스킬 (\d+)줄$/,(m,a)=>pl(a,'skill line')],
+[/^신고 보내기 \((\d+)곳\)$/,(m,a)=>'Send report ('+a+')'],
+];
+/* 부분 패턴 */
+const SK=['차원 도약','화이트 홀','레지스트리','공격력·마력','크리티컬 데미지','전사','마법사','궁수','도적','해적','보스 데미지','데미지','방어율 무시','기타'];
+for(const k of SK)EX['('+k+')']='';   // 신고 창의 "Dimensional Leap (차원 도약)" 괄호 부분
+const RXS=[
+[new RegExp(' \\((?:'+SK.join('|')+')\\)','g'),''],               // "Dimensional Leap (차원 도약)" → 영어만
+[/(\d+)번째 소켓 (.+?), 눌러서 다음 색으로/g,(m,a,b)=>'Socket '+a+': '+b+', click for the next color'],
+[/(\d+)번째 읽기에서 확실해짐/g,(m,a)=>'certain on read #'+a],
+[/(\d+)번 읽고 다수결로 확정/g,(m,a)=>'majority of '+a+' reads, confirmed'],
+[/(\d+)번 읽고 다수결 — 그래도 애매함/g,(m,a)=>'majority of '+a+' reads — still unclear'],
+[/툴팁이 바뀌어 (\d+)번만 읽음/g,(m,a)=>'tooltip changed, only '+pl(a,'read')],
+[/소켓 (.+?)로 보이지만 확실하지 않아요 — 툴팁을 다시 띄우거나 직접 확인/g,(m,a)=>'sockets look like '+a+' but aren’t certain — hover the tooltip again or check yourself'],
+[/(\S+) 장비 \((\w+)로 못 씀\)/g,(m,a,b)=>a+' gear (not usable with '+b+')'],
+[/소켓 (\d+)개(?! )/g,(m,a)=>'only '+pl(a,'socket')],
+[/보석 (\d+) \/ 18개 세팅 가능/g,(m,a)=>a+' / 18 gems placed'],
+[/흰색 (\d+)개 \(1개만 유효\)/g,(m,a)=>a+' White (only 1 counts)'],
+[/흰색 (\d+)개 고정 · 나머지 (\d+)개 =/g,(m,a,b)=>'White fixed at '+a+' · other '+b+' ='],
+[/흰색 \+ 2색 \(예: 흰([빨검초보파]+)\)/g,(m,a)=>'White + 2 colors (e.g. W+'+shortSeq(a)+')'],
+[/3색 \(예: ([빨검초보파흰]+)\)/g,(m,a)=>'3 colors (e.g. '+shortSeq(a)+')'],
+[/([빨검초보파흰])(\d+)/g,(m,a,b)=>SHORT[a]+b],
+[/(\d\d:\d\d) 저장/g,(m,a)=>'saved '+a],
+[/스킬 (\d+)줄(?!은)/g,(m,a)=>pl(a,'skill line')],
+[/(\d+)\/(\d+)부위/g,(m,a,b)=>a+'/'+b+' slots'],
+];
+/* 조각 문구 (코드에서 이어 붙이는 글자 조각) — EX의 2글자 이상 문장도 자동으로 포함 */
+const FRx={
+'모자':'Hat','상의':'Top','하의':'Bottom','장갑':'Gloves','신발':'Shoes','망토':'Cape',
+'차원 도약':'Dimensional Leap','화이트 홀':'White Hole','레지스트리':'Registry','공격력·마력':'ATT/M.ATT','크리티컬 데미지':'Crit DMG',
+'전사':'Warrior','마법사':'Magician','궁수':'Bowman','도적':'Thief','해적':'Pirate','보스 데미지':'Boss DMG','데미지':'Damage','방어율 무시':'IED','기타':'Other','공마':'ATT/M.ATT','크뎀':'Crit DMG',
+'흰색(무지개)':'White (Prismatic)','프리즘(흰색)':'Prismatic (White)','빨강':'Red','검정':'Black','초록':'Green','보라':'Purple','파랑':'Blue','흰색':'White',
+' 세트':' set',
+'이 목표에 안 쓰임 (':'Not used by this goal (','합계 ':'Total ','가지 · ':' · ',
+'인식이 ':'Reading didn’t finish within ','초 안에 끝나지 않았어요. 다시 F2를 누르세요.':'s. Press F2 again.',
+'툴팁 읽는 중 (':'Reading tooltip (',
+'── 시도 ':'── Try ',', 전체 화면':', full screen',', 툴팁 영역':', tooltip area','장비 그림':'item icon',
+'툴팁 찾기: ':'Tooltip located by: ','아이콘 상자 (':'icon box (',' 크기 ':' size ','툴팁 패널':'tooltip panel','못 찾음 → 전체 화면':'not found → full screen',' · 화면 ':' · screen ',
+'소켓: ':'Sockets: ',' (확실하지 않음)':' (unsure)','못 찾음':'not found',' · 직업군: ':' · Class: ',
+'스킬 줄이 ':'Found ','개로 너무 많이 잡혔어요. 왼쪽 툴팁만 드래그해서 다시 읽어 주세요.':' skill lines — too many. Drag over just the left tooltip and read again.',
+'스킬 줄을 찾지 못했어요. 아래 "인식된 원문"을 확인하고, 툴팁만 드래그해서 다시 읽어 주세요.':'No skill lines found. Check the “raw OCR text” below, then drag over just the tooltip and read again.',
+'인식 오류 · ':'Recognition error · ','아직 이전 캡처를 읽는 중이에요 (':'Still reading the previous capture (','초째). 잠시 후 다시 F2를 누르세요.':'s so far). Press F2 again in a moment.',
+'건 스캔, ':' scanned, ','건 추가':' added',
+'고친 색으로 다시 판정했어요 → ':'Re-judged with your colors → ','확인한 색으로 다시 판정했어요 → ':'Re-judged with the confirmed colors → ',' · 목록에 추가됨':' · added to list',
+' · 소켓 ':' · sockets ','X 분해 · ':'X Disassemble · ','X 분해 (':'X Disassemble (','같은 스킬 조합이 이미 있음 → ':'same skill combo already listed → ',' (소켓 ':' (sockets ',
+'? 확인 필요 · 추가 안 함 [':'? Check needed · not added [',' 소켓만 남김':' Keep (socket only)',' 남김':' Keep',' 장비로 추가':' gear added',
+' · 이미 목록에 있음 (건너뜀':' · already listed (skipped',', 소켓 정보 보완':', socket info filled in',
+' · F3으로 취소':' · F3 to undo',' · 아래 스캔 기록에서 소켓 색을 확인해 주세요':' · check the socket colors in the scan log below',
+'자동 스캔 중 · 소켓이 애매해서 다시 확인하는 중… (':'Auto scanning · sockets unclear, checking again… (',') 마우스를 그대로 두세요':') keep the mouse still',
+'자동 스캔 중 · 장비 툴팁을 기다리는 중… (':'Auto scanning · waiting for an item tooltip… (',
+' · 직업 미확인':' · class unknown',' (필요 없는 스킬: ':' (unneeded skills: ',' · 소켓 인식 실패':' · socket read failed',
+' · 기타':' · Other',' · 눌러서 색 바꾸기':' · click to change the color',
+'현재 가능한 최선 조합 · ':'Best possible now · ','흰색 포함 ':'with White ','색 비율 ':'Color ratio ',
+'가진 장비로는 차이 ':'Best with your gear: a spread of ','개가 최선 (이상적: ':' (ideal: ',' 같은 식)':' or similar)',
+'없음 · 구해야 할 것: ':'none · still need: ',
+'예비 소켓 장비 ':'Spare socket gear: ','개 (조합에 안 쓰임 · 더 좋은 게 있으면 분해 가능)':' (not in the set · safe to disassemble if you find better)',
+'조건에 안 맞는 소켓 장비 ':'Socket gear that doesn’t qualify: ','개 (다른 직업군이거나 쓸 수 없는 색)':' (other class or unusable colors)',
+' · 보유 장비(':' · from your gear (',
+'자동 백업 켜짐 · ':'Auto-backup on · ','폴더를 쓸 수 없어요 · ':'Can’t write to that folder · ',
+'부위 ':'Slot ','스킬 ':'Skills ','소켓 ':'Sockets ','직업군 ':'Class ','못 읽음':'not read',
+' 틀렸어요, 고치기':' is wrong — fix it','신고 보내기 (':'Send report (','곳)':')',
+'번만 읽음':' reads','스킬':'Skill',
+'? 확인 필요':'? Check needed','추가 안 함 [':'not added [','X 분해':'X Disassemble','목록에 추가됨':'added to list','이미 목록에 있음 (건너뜀':'already listed (skipped',
+'F3으로 취소':'F3 to undo','아래 스캔 기록에서 소켓 색을 확인해 주세요':'check the socket colors in the scan log below','소켓 인식 실패':'socket read failed',
+'눌러서 색 바꾸기':'click to change the color','보유 장비(':'from your gear (','직업군: ':'Class: ',
+'소켓이 애매해서 다시 확인하는 중… (':'sockets unclear, checking again… (','장비 툴팁을 기다리는 중… (':'waiting for an item tooltip… (',
+'구해야 할 것: ':'still need: ','현재 가능한 최선 조합':'Best possible now',
+'스킬·소켓 장비로 추가':'added as skill + socket gear','스킬 장비로 추가':'added as skill gear','소켓 장비로 추가':'added as socket gear'
+};
+const FR=Object.entries({...Object.fromEntries(Object.entries(EX).filter(([k])=>k.length>=2&&HAN.test(k))),...FRx}).sort((a,b)=>b[0].length-a[0].length);
+const UNITS=[
+[/(\d[\d,]*)\s?줄/g,(m,a)=>pl(a,'line')],[/(\d[\d,]*)\s?가지/g,'$1'],[/(\d[\d,]*)\s?개/g,'$1'],[/(\d+)\s?건/g,'$1'],
+[/([\d.]+)초째/g,'$1s so far'],[/([\d.]+)초/g,'$1s'],[/(\d+)번째/g,'#$1'],[/(\d+)번 칸/g,'cell $1'],[/(\d+)번/g,'#$1'],[/(\d+)부위/g,(m,a)=>pl(a,'slot')]
+];
+function tr(s){
+ if(!s||!HAN.test(s))return s;
+ if(s.includes('\n'))return s.split('\n').map(tr).join('\n');
+ const lead=s.match(/^\s*/)[0],tail=s.match(/\s*$/)[0],t=s.trim();
+ if(Object.hasOwn(EX,t))return lead+EX[t]+tail;
+ for(const [re,f] of RX){const m=t.match(re);if(m)return lead+f(...m)+tail;}
+ // " · "로 이어진 문장은 조각마다 통째 번역을 먼저 시도
+ if(t.includes(' · ')){const parts=t.split(' · ');if(parts.length>1&&parts.some(p=>Object.hasOwn(EX,p.trim())||RX.some(([re])=>re.test(p.trim()))))return lead+parts.map(p=>tr(p)).join(' · ')+tail;}
+ let r=t;
+ for(const [re,f] of RXS)r=r.replace(re,f);
+ for(const [k,v] of FR)if(r.includes(k))r=r.split(k).join(v);
+ for(const [re,f] of UNITS)r=r.replace(re,f);
+ return lead+r+tail;
+}
+window.trUI=tr;
+
+/* 글자와 태그가 섞인 안내 문단은 통째로 바꿈 */
+const HTML=[
+['.lead','Reads in-game tooltips automatically and works out your <b>18-line skill set</b> and <b>socket set</b> in one go.'],
+['.steps li:nth-child(1)','Click <b>Share game window</b> and pick the MapleStory window.'],
+['.steps li:nth-child(2)','Click <b>Start auto scan</b> and go back to the game.'],
+['.steps li:nth-child(3)','Hover over an item for <b>2–3 seconds</b> — it’s read and judged. Ding-dong = keep as skill gear, trill = keep as socket gear only, beep-beep = disassemble.'],
+['#sockPanel > p.muted','Guide: <b>White (Prismatic) + 2 colors on 4 slots · 3 colors on 2 slots</b>. Within one item, mixed colors are better (Red/Black/Green beats Red/Red/Red). Skills can be transferred onto the same-slot socket item, so a socket item’s own skill lines don’t matter — but it must be gear for a class that uses your main stat (STR Warrior/Pirate, DEX Bowman/Pirate, INT Magician, LUK Thief). Matching socket items are added here automatically during auto scan.'],
+['.rep-head .compact.muted','Click <b>✎ Wrong</b> on a row that was read wrong, then pick the correct value on the right.'],
+['footer','Inspired by <a href="https://freehtmlhost.com/3l-set-solver/" target="_blank" rel="noopener">3L Set Solver</a> · <a href="https://www.nexon.com/maplestory/news/update/47132/v-272-maplayer-one-patch-notes" target="_blank" rel="noopener">GMS v.272 patch notes</a> · Text recognition <a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener">Tesseract.js</a> (Apache-2.0) · Font <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener">Pretendard</a> (OFL) · <a href="vendor/THIRD-PARTY-NOTICES.md" target="_blank" rel="noopener">Open-source notices</a> · Fan-made tool, not affiliated with Nexon.'],
+];
+for(const [sel,html] of HTML){const e=document.querySelector(sel);if(e)e.innerHTML=html;}
+{const k=document.querySelector('#capturePanel kbd');if(k)k.parentElement.innerHTML='With this page focused: <kbd>F2</kbd> = capture once, <kbd>F3</kbd> = undo the last added item. You can also paste a screenshot.';}
+
+const ATTRS=['title','placeholder','aria-label','alt'];
+const done=new WeakMap();
+const skip=n=>{const e=n.nodeType===1?n:n.parentElement;return !e||e.closest('[data-noi18n],script,style,textarea');};
+function doText(n){if(skip(n))return;const v=n.nodeValue;if(done.get(n)===v||!HAN.test(v))return;const t=tr(v);done.set(n,t);if(t!==v)n.nodeValue=t;}
+function doAttrs(e){if(skip(e))return;for(const a of ATTRS){const v=e.getAttribute(a);if(v&&HAN.test(v)){const t=tr(v);if(t!==v)e.setAttribute(a,t);}}}
+function walk(root){
+ if(root.nodeType===3){doText(root);return;}
+ if(root.nodeType!==1)return;
+ doAttrs(root);
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;
+ while((n=w.nextNode()))n.nodeType===3?doText(n):doAttrs(n);
+}
+walk(document.body);
+new MutationObserver(list=>{for(const m of list){
+ if(m.type==='characterData')doText(m.target);
+ else if(m.type==='attributes')doAttrs(m.target);
+ else for(const n of m.addedNodes)walk(n);
+}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS});
+const oc=window.confirm.bind(window),oa=window.alert.bind(window);
+window.confirm=m=>oc(tr(String(m)));window.alert=m=>oa(tr(String(m)));
+})();
 </script>
 </body>
 </html>
