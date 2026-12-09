@@ -728,9 +728,9 @@ const slotWordsKo=[['모자',0],['상의',1],['하의',2],['장갑',3],['신발'
 // 순서 중요: 직업 → 보스/크리/방무 → 공마 → 일반 데미지
 const skillPatterns=[
  ['leap',/d[il1]men[s5][il1][o0]na[l1]|\bleap\b|차원|도약/],
- ['white',/wh[il1]te\s*h[o0][l1]e|화이트|화이트\s*홀/],
+ ['white',/wh[il1]te\s*h[o0][l1]e|h[il1]te\s*h[o0][l1]e|화이트|화이트\s*홀/], // OCR: ffhite·vvhite Hole
  ['registry',/reg[il1]s?t[ry]+|레지스트리/],
- ['warrior',/warr[il1][o0]r|전사/],
+ ['warrior',/warr[il1][o0]r|(?:w|vv|v)[a@il1]rr[il1][o0]r|전사/], // OCR: virrior·vvarrior
  ['mage',/mag[il1]c[il1]an|\bmage\b|마법사/],
  ['bowman',/b[o0]wman|archer|궁수/],
  ['thief',/th[il1]ef|도적/],
@@ -738,7 +738,7 @@ const skillPatterns=[
  ['ied',/[il1]gn[o0]re|defen[cs]e|방어율|방무/],
  ['boss',/\b[b8][o0ae][s5]{2}\b|보스/],
  ['crit',/[ce]r[il1]t[il1]?c|cr[il1]t|크리티컬|크리/],
- ['atk',/att?[a@]?c?k\s*p[o0][wv]{1,2}er|attack\s*p|mag[il1]c\s*att|공격력|마력/],
+ ['atk',/att?[a@]?c?k\s*p[o0][wv]{1,2}er|attack\s*p|mag[il1]c\s*att|p[o0]wer\s*&?\s*mag[il1]c|attack\s*&?\s*att\b|공격력|마력/], // 두 줄로 섞여 읽힌 'Power Magic' / 'Attack ATT Enhancement'
  ['damage',/d[a@](?:m|rn|nn|n)[a@][gq9]e|데미지/]
 ];
 const prefsKey='quanah-capture-prefs';
@@ -877,7 +877,7 @@ function parseOptions(rows){
    }else{
     // [Hologram] 없이 나오는 건 차원 도약·화이트 홀·레지스트리 + 레벨 표시뿐 (스탯 줄 제외)
     if(!['leap','white','registry'].includes(known)||!/[+＋]\s*[1il!|\]]|\bl[vwy]\b|level/i.test(seg))continue;
-    name=name.replace(/^.*?(?=d[il1]men|wh[il1]te|reg[il1]|차원|화이트|레지)/i,'');
+    name=name.replace(/^.*?(?=d[il1]men|[a-z]*h[il1]te\s*h[o0][l1]e|reg[il1]|차원|화이트|레지)/i,'');
    }
    const id=known||'other';
    // 표시용 이름 정리: "[Hologram] Boss Damage Enhancement" 형태로
@@ -1449,7 +1449,7 @@ const sockText=s=>s&&s.length?s.map(c=>SOCK_KO[c]||c).join('·'):'없음';
 // (실제 게임 화면으로 맞춤: 상자 = 테두리 진한 정사각형, 위쪽은 회청색 → 아래쪽은 흰색/연회색.
 //  보석은 상자 위쪽 6~23% 높이, 테두리 색이 소켓 색: 빨강=빨간 테두리+분홍 속, 보라, 파랑, 회색=무채색, 무지개=여러 색 테두리)
 // 툴팁의 장비 아이콘 상자(테두리 진한 정사각형, 아래쪽이 흰색/연회색) 찾기. rect 안 좌표 기준 {bx,ty,L} 목록
-function findIconBoxes(rect,minL=40,firstOnly=true){
+function findIconBoxes(rect,minL=40,firstOnly=true,white=190){
  const x0=Math.max(0,Math.floor(rect.x)),y0=Math.max(0,Math.floor(rect.y));
  const w=Math.min(shot.width-x0,Math.ceil(rect.w)),h=Math.min(shot.height-y0,Math.ceil(rect.h));
  if(w<40||h<40)return {boxes:[],px:null};
@@ -1461,7 +1461,7 @@ function findIconBoxes(rect,minL=40,firstOnly=true){
   let run=0,start=0;
   for(let x=0;x<=w;x++){
    if(x<w){const i=(y*w+x)*4,r=d[i],g=d[i+1],b=d[i+2],mn=r<g?(r<b?r:b):(g<b?g:b),mx=r>g?(r>b?r:b):(g>b?g:b);
-    if(mn>=190&&mx-mn<25){if(!run)start=x;run++;continue;}}
+    if(mn>=white&&mx-mn<25){if(!run)start=x;run++;continue;}}
    const runL=run;run=0;
    if(runL<minL||runL>240)continue;
    // 흐린 화면(확대·축소·압축)에서는 흰 영역이 테두리보다 몇 px 좁게 잡힘 → 바깥으로 실제 테두리(진한 선)를 찾아 크기를 정함
@@ -1498,7 +1498,8 @@ function findIconBoxes(rect,minL=40,firstOnly=true){
 // 화면 전체에서 툴팁 위치를 추정: 가장 큰 아이콘 상자들 중 맨 왼쪽(비교 툴팁이면 왼쪽 = 마우스 올린 장비)
 // 상자 기준 툴팁 범위: 왼쪽 0.3L, 오른쪽 4.3L, 위 1.8L(장비명), 아래 8L(스킬 줄까지)
 function tooltipFromIcon(){
- const {boxes}=findIconBoxes({x:0,y:0,w:shot.width,h:shot.height},50,false);
+ let {boxes}=findIconBoxes({x:0,y:0,w:shot.width,h:shot.height},50,false);
+ if(!boxes.length)boxes=findIconBoxes({x:0,y:0,w:shot.width,h:shot.height},60,false,160).boxes;
  if(!boxes.length)return null;
  // 비교 툴팁은 같은 크기 상자 2개가 같은 높이에 나란히 있음 → 그 왼쪽. 없으면 가장 큰 상자
  const pair=boxes.filter(p=>boxes.some(q=>q!==p&&Math.abs(q.L-p.L)<=p.L*.06&&Math.abs(q.y-p.y)<=p.L*.1&&q.x>p.x)).sort((p,q)=>q.L-p.L||p.x-q.x)[0];
@@ -1521,10 +1522,18 @@ function tipSignature(t){
 }
 function detectSockets(rect){
  if(!rect)return null;
- const {boxes,px}=findIconBoxes(rect,40,true);
- if(!boxes.length)return null;
- const {bx,ty,L}=boxes[0];
- return readSockets(px,bx,ty,L);
+ // 아이콘 칸이 조금 어둡게 찍힌 경우(흰 부분 밝기 180대)도 있어 기준을 낮춰 한 번 더 찾음
+ // 비교 툴팁(두 창이 나란히)이면 왼쪽 = 마우스 올린 장비. 맨 왼쪽 큰 상자를 씀
+ const pick=bs=>{if(!bs.length)return null;const maxL=Math.max(...bs.map(b=>b.L));return bs.filter(b=>b.L>=maxL*.85).sort((p,q)=>p.x-q.x||p.y-q.y)[0];};
+ const leftOk=b=>b&&!(rect.w>b.L*6&&b.x-rect.x>rect.w*.5);
+ let r=findIconBoxes(rect,40,false),b=pick(r.boxes);
+ if(!leftOk(b)){const r2=findIconBoxes(rect,40,false,160),b2=pick(r2.boxes);if(b2&&(!b||b2.x<b.x)){r=r2;b=b2;}}
+ const {px}=r;
+ if(!b)return null;
+ // 툴팁 영역이 넓은데(창 두 개 폭) 찾은 상자가 오른쪽 절반에만 있으면 = 왼쪽 장비 상자를 못 찾은 것
+ // → 옆 장비의 소켓을 잘못 쓰지 않도록 '못 읽음'
+ if(rect.w>b.L*6&&b.x-rect.x>rect.w*.5)return null;
+ return readSockets(px,b.bx,b.ty,b.L);
 }
 function sockHue([r,g,b]){
  const mx=Math.max(r,g,b),mn=Math.min(r,g,b);
@@ -1543,10 +1552,19 @@ function hueOf(r,g,b){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),c=mx-mn;if(!c)
 function gemColor(r,g,b,bgs,warm=0){
  const c=Math.max(r,g,b)-Math.min(r,g,b),rel=bgs?(r+g+b)/bgs:1,gr=g/Math.max(r,1),hue=hueOf(r,g,b);
  if(g>=r&&g>=b&&c>=25)return 'green';            // 초록: 초록이 가장 큼
- if(c<25)return rel>=.9?'prismatic':'gray';        // 채도 아주 낮음: 밝으면 흰색(압축됨), 어두우면 검정
- if(gr>=1.05)return c>=40?'blue':'gray';           // 파랑 / 검정
+ // 아이콘 칸 윗부분이 어두운 화면에서는 밝기 비(rel)만으로 흰/검을 못 가림 → 초록/빨강 비로 먼저 가름
+ // (검정 보석은 청회색이라 1.08 이상, 흰색 보석은 연보라라 0.90~0.95)
+ // 망토 윗부분 흰 털: 완전 무채색 밝은 회색(채도 2 안팎). 흰 보석은 연보라(채도 20 이상) → 털은 보석 아님
+ if(c<8&&rel>=1.3)return null;
+ // 흰 털 위에 걸친 빨간 보석은 색이 바래 채도가 낮게 나옴 → 빨강 쪽(R>B)이 뚜렷하면 빨강
+ if(c<25&&r-b>=10&&gr<.9)return 'red';
+ if(c<25)return gr>=1.08?'gray':rel>=.9?'prismatic':'gray'; // 채도 아주 낮음: 청회색=검정, 밝으면 흰색(압축됨), 어두우면 검정
+ if(gr>=1.05)return c>=32||gr>=1.3?'blue':'gray';  // 파랑 / 검정
  if(r-b>0)return 'red';
  if(warm>=.015)return 'prismatic';                 // 무지개 테두리가 보이면 흰색
+ // 신고 사진(2026-12) 기준: 흰색 보석은 초록/빨강 비 0.90~0.94·채도 20~28, 보라는 0.52~0.75·채도 48 이상
+ // → 채도가 25를 살짝 넘어도(예: 26) 초록/빨강 비가 높으면 흰색
+ if(gr>=.8&&c<=40)return 'prismatic';
  if(hue>=272)return 'purple';
  if(hue<=268)return rel>=.85?'prismatic':(c<40?'gray':'purple');
  return rel>=.95?'prismatic':'purple';
@@ -1556,12 +1574,14 @@ const SOCK_TS=[70,55,40];
 // 보석 배치가 정상 배치(1개=가운데, 2개=좌우 대칭, 3개=등간격)와 다르면 결과에 unsure=true → '확인 필요(?)'
 function readSockets(px,bx,ty,L){
  const found=[];
- for(const T of SOCK_TS)for(const [col,cx] of readSocketsT(px,bx,ty,L,T)){
+ let border=false;
+ for(const T of SOCK_TS)for(const [col,cx,bd] of readSocketsT(px,bx,ty,L,T)){
+  if(bd)border=true;
   const hit=found.find(f=>Math.abs(cx-f.cx)<L*.08);
   if(!hit)found.push({col,cx,votes:{[col]:1}});else hit.votes[col]=(hit.votes[col]||0)+1;
  }
  found.sort((a,b)=>a.cx-b.cx);
- let unsure=false;
+ let unsure=border;
  for(const f of found){
   const n=Object.values(f.votes).reduce((s,v)=>s+v,0);
   if(n<2||Object.keys(f.votes).length>1)unsure=true;
@@ -1633,7 +1653,12 @@ function readSocketsT(px,bx,ty,L,T){
    }
   }
   if(cnt<6)continue;
-  out.push([gemColor(sr/cnt,sg/cnt,sb/cnt,bn?bs/bn:0,warm/cnt),(a+b)/2-bx]);
+  const R0=sr/cnt,G0=sg/cnt,B0=sb/cnt,col=gemColor(R0,G0,B0,bn?bs/bn:0,warm/cnt);
+  if(!col)continue;
+  const gr0=G0/Math.max(R0,1),c0=Math.max(R0,G0,B0)-Math.min(R0,G0,B0);
+  // 흰색↔보라 경계 근처면 '확인 필요'로 표시
+  const border=(col==='prismatic'||col==='purple')&&warm/cnt<.015&&gr0>=.72&&gr0<.86&&c0>=18&&c0<=50;
+  out.push([col,(a+b)/2-bx,border]);
  }
  return out;
 }
@@ -2035,7 +2060,7 @@ try{localStorage.removeItem('quanah-buffwatch-v1');localStorage.removeItem('quan
    Google Apps Script(개발자 구글 시트/드라이브)로 전송한다. */
 const REPORT_URL='https://script.google.com/macros/s/AKfycbw8cV2kGwJSxQkVJwp5XSjRvSNIwKXkMywMzyinlZM9JimGD2DMzgkM8UGe6-jOwRmQ/exec';
 const reportUrl=()=>{try{return localStorage.getItem('quanah-report-url')||REPORT_URL;}catch(e){return REPORT_URL;}};
-const APP_VER='2026-12-07';
+const APP_VER='2026-12-09';
 let lastScanCtx=null;
 function rememberScan(best,raw,gear){
  let img='';
@@ -2073,6 +2098,7 @@ function openReport(ctx){
  $('repImgWrap').hidden=!ctx.img;if(ctx.img)$('repImg').src=ctx.img;$('repImgWrap').classList.remove('big');
  $('repMemo').value='';$('repConsent').checked=true;$('repMsg').textContent='';$('repMsg').className='rep-msg';
  renderReport();$('reportPop').hidden=false;$('repClose').focus();
+ if(ctx.sent){$('repMsg').textContent='이 스캔은 이미 신고했어요. 고마워요!';$('repMsg').className='rep-msg ok';}
 }
 function closeReport(){$('reportPop').hidden=true;repCtx=null;}
 // 소켓 하나를 색 글씨 + 색 점으로
@@ -2131,7 +2157,7 @@ function renderReport(){
  const ex=$('repExtra');ex.replaceChildren(el('span','다른 문제','rep-n'));
  for(const [k,name] of REPORT_PARTS.slice(4)){const b=el('button',name,'rep-chip');b.type='button';b.setAttribute('aria-pressed',repSel.has(k));b.onclick=()=>{repSel.has(k)?repSel.delete(k):repSel.add(k);renderReport();};ex.append(b);}
  const n=repSel.size;
- $('repSend').disabled=!n;$('repSend').textContent=n?'신고 보내기 ('+n+'곳)':'틀린 곳을 골라 주세요';
+ $('repSend').disabled=!n||!!repCtx?.sent;$('repSend').textContent=repCtx?.sent?'이미 신고했어요':n?'신고 보내기 ('+n+'곳)':'틀린 곳을 골라 주세요';
 }
 function fixText(){
  const p=[];
@@ -2145,6 +2171,8 @@ async function sendReport(){
  const url=reportUrl();
  if(!url){$('repMsg').textContent='아직 신고 받는 곳이 연결되지 않았어요. 개발자에게 알려 주세요.';$('repMsg').className='rep-msg bad';return;}
  const ctx=repCtx,read=scanRead(ctx);
+ if(ctx.sent||ctx.sending)return; // 같은 스캔을 두 번 보내지 않음 (연타·재신고 방지)
+ ctx.sending=true;
  const fix={};for(const k of repSel)if(k in repFix)fix[k]=repFix[k];
  const body=JSON.stringify({v:1,wrong:[...repSel].map(k=>REPORT_PARTS.find(p=>p[0]===k)[1]),read,fix,readText:readText(read),fixText:fixText(),memo:$('repMemo').value.trim(),
   raw:ctx.raw,img:$('repConsent').checked?ctx.img:'',app:APP_VER+' '+(prefs.lang||''),ua:navigator.userAgent});
@@ -2155,7 +2183,9 @@ async function sendReport(){
   // 브라우저가 응답을 못 읽게 막는 경우(CORS)에도 전송 자체는 되므로 한 번 더 '보내기만' 시도
   try{await fetch(url,{method:'POST',mode:'no-cors',body});ok=true;}catch(e2){ok=false;}
  }
+ ctx.sending=false;
  if(ok){
+  ctx.sent=true;
   $('repMsg').textContent='고마워요! 신고가 접수됐어요. 인식 개선에 쓸게요.';$('repMsg').className='rep-msg ok';
   try{localStorage.setItem('quanah-report-n',String(+(localStorage.getItem('quanah-report-n')||0)+1));}catch(e){}
   setTimeout(()=>{if(repCtx===ctx)closeReport();},1600);
