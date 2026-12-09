@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>리베 장비 계산기</title>
 <meta name="description" content="메이플스토리 콰나 리베 슈퍼차지 장비 18줄 조합 · 소켓 조합 계산기 (툴팁 자동 인식)">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="vendor/pretendard/pretendardvariable-dynamic-subset.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%238f9dff'/><stop offset='1' stop-color='%235ee0f0'/></linearGradient></defs><path d='M32 4 56 14v16c0 15-10 26-24 30C18 56 8 45 8 30V14z' fill='url(%23g)'/><path d='M32 18l4 9 10 1-8 6 3 10-9-6-9 6 3-10-8-6 10-1z' fill='%230b1024'/></svg>">
 <style>
 /* ===== 밝은 테마 · 단색 위주 (그라데이션·글로우·유리효과 없음) ===== */
@@ -320,7 +320,7 @@ section[data-fold].folded>:first-child h2,section[data-fold].folded>h2{margin-bo
 </section>
 </div>
 </div>
-<footer class="muted compact">참고 <a href="https://freehtmlhost.com/3l-set-solver/" target="_blank" rel="noopener">영어 원본 3L Set Solver</a> · <a href="https://www.nexon.com/maplestory/news/update/47132/v-272-maplayer-one-patch-notes" target="_blank" rel="noopener">GMS v.272 공지</a></footer>
+<footer class="muted compact">참고 <a href="https://freehtmlhost.com/3l-set-solver/" target="_blank" rel="noopener">영어 원본 3L Set Solver</a> · <a href="https://www.nexon.com/maplestory/news/update/47132/v-272-maplayer-one-patch-notes" target="_blank" rel="noopener">GMS v.272 공지</a> · 글자 인식 <a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener">Tesseract.js</a>(Apache-2.0) · 글꼴 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener">Pretendard</a>(OFL) · <a href="vendor/THIRD-PARTY-NOTICES.md" target="_blank" rel="noopener">오픈소스 고지</a></footer>
 </main>
 <div id="reportPop" hidden><div class="rep-card" role="dialog" aria-modal="true" aria-labelledby="repTitle">
 <div class="rep-head"><div><strong id="repTitle">어디가 틀렸나요?</strong><div class="compact muted">틀린 줄의 <b>✎ 틀렸어요</b>를 누르고 오른쪽에서 맞는 값을 골라 주세요.</div></div><button id="repClose" type="button" class="rep-x" aria-label="닫기">✕</button></div>
@@ -718,7 +718,10 @@ showDraft(state);renderEntry();renderInventory();renderPresets();calculate();
 <script>
 'use strict';
 /* ---------- 캡처 인식 (개선판) ---------- */
-const OCR_SRC='https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js';
+// 인식 엔진·데이터는 이 사이트(vendor/)에서 받음 — 외부 CDN에 접속하지 않음(개인정보·장애 대비). 내 PC에서 파일로 열 때만 CDN 사용
+const OCR_LOCAL=location.protocol!=='file:';
+const OCR_SRC=OCR_LOCAL?'vendor/tesseract/tesseract.min.js':'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js';
+const OCR_PATHS=OCR_LOCAL?{workerPath:new URL('vendor/tesseract/worker.min.js',location.href).href,corePath:new URL('vendor/tesseract/core',location.href).href,langPath:new URL('vendor/tesseract/lang',location.href).href}:{};
 const slotNamesEn=['Hat','Top','Pants','Gloves','Shoes','Cape'];
 const slotWordsEn=[['hat',0],['helmet',0],['top',1],['shirt',1],['pants',2],['bottom',2],['bottoms',2],['glove',3],['gloves',3],['shoe',4],['shoes',4],['boot',4],['boots',4],['cape',5],['cloak',5]];
 const slotWordsKo=[['모자',0],['상의',1],['하의',2],['장갑',3],['신발',4],['망토',5]];
@@ -834,7 +837,6 @@ function splitRows(rows){
  }).sort((a,b)=>a.y-b.y||a.x-b.x);
 }
 // 스킬 이름에서 가장 먼저 나오는 키워드로 판정 ("Pirate Attack" → 해적, "Critical Damage Enhancement" → 크리)
-function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length];}
 function classify(name){
  let best=null,at=Infinity;
  for(const [id,p] of skillPatterns){const m=name.match(p);if(m&&m.index<at){at=m.index;best=id;}}
@@ -1020,15 +1022,18 @@ function loadTesseract(){
 function ocrWorker(lang){
  if(!workers.has(lang))workers.set(lang,(async()=>{
   await loadTesseract();
-  const w=await globalThis.Tesseract.createWorker(lang.split('+'),1,{logger:m=>{
+  const w=await globalThis.Tesseract.createWorker(lang.split('+'),1,{...OCR_PATHS,logger:m=>{
    if(m.status==='recognizing text')$('captureStatus').textContent=passLabel+' · '+Math.round(m.progress*100)+'%';
-   else if(/load|initializ/.test(m.status||''))$('captureStatus').textContent='인식 모듈 준비 중 · '+(m.status||'');
+   else if(/load|initializ/.test(m.status||'')&&!ocrWarming)$('captureStatus').textContent='인식 모듈 준비 중 · '+(m.status||'');
   }});
   return w;
  })().catch(e=>{workers.delete(lang);throw e;}));
  return workers.get(lang);
 }
 let passLabel='툴팁 읽는 중';
+// 미리 준비: 게임 창 공유를 시작하면 인식 엔진을 조용히 미리 띄워 둠 → 첫 스캔이 바로 됨
+let ocrWarming=false;
+function warmOcr(){if(workers.size)return;ocrWarming=true;ocrWorker('eng').then(()=>{},()=>{}).finally(()=>{ocrWarming=false;});}
 function otsu(hist,total){
  let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];
  let sumB=0,wB=0,best=0,t=128;
@@ -1146,6 +1151,7 @@ async function recognizeFrame(crop=null,auto=false){
    if(fast)passes.push(fast);
    if(fullInv)passes.push(fullInv);
   }
+  ocrWarming=false; // 미리 준비 중이어도 이제는 진행 상황을 보여 줌
   const worker=await withTimeout(ocrWorker(prefs.lang==='kor'?'kor+eng':'eng'),90000);
   if(run!==captureRun)return;
   let best=null,raw='';
@@ -1167,9 +1173,8 @@ async function recognizeFrame(crop=null,auto=false){
   if(best&&best.slot===null&&panel){const s=readEquipmentIcon(panel);if(s!==null){best.slot=s;best.method='장비 그림';}}
   if(best){
    try{best.sockets=detectSockets(best.tipRect);}catch(e){best.sockets=null;}
-   try{best.cell=locateCell(best.tipBox);}catch(e){best.cell=null;}
    raw+='툴팁 찾기: '+(iconTip?'아이콘 상자 ('+Math.round(iconTip.icon.x)+','+Math.round(iconTip.icon.y)+' 크기 '+iconTip.icon.L+')':panel?'툴팁 패널':'못 찾음 → 전체 화면')+' · 화면 '+shot.width+'×'+shot.height+'\n';
-   raw+='소켓: '+(best.sockets?sockText(best.sockets)+(best.sockets.unsure?' (확실하지 않음)':''):'못 찾음')+' · 직업군: '+(JOB_KO[best.job]||'못 찾음')+' · 인벤토리 칸: '+(best.cell??'못 찾음')+'\n';
+   raw+='소켓: '+(best.sockets?sockText(best.sockets)+(best.sockets.unsure?' (확실하지 않음)':''):'못 찾음')+' · 직업군: '+(JOB_KO[best.job]||'못 찾음')+'\n';
   }
   $('rawText').textContent=raw;
   const gear=buildGear(best,auto);
@@ -1233,6 +1238,7 @@ $('startShare').onclick=async()=>{
   captureVideo=el('video');captureVideo.muted=true;captureVideo.playsInline=true;
   captureVideo.srcObject=captureStream;await captureVideo.play();
   $('takeFrame').disabled=false;$('endShare').disabled=false;$('autoScan').disabled=false;
+  warmOcr();
   $('captureStatus').textContent='게임 창 공유 중 · "자동 스캔 시작"을 누르면 게임에서 장비에 마우스만 올리면 돼요. (수동: 이 페이지에서 F2)';
  }catch(error){stopSharing();$('captureStatus').textContent=error.message;}
 };
@@ -1247,6 +1253,17 @@ $('takeFrame').onclick=captureVideoFrame;
 /* ---------- 자동 스캔 · 3줄 필터 · 중복 · 소리 ---------- */
 const gearKey=g=>g.slot+':'+(g.options?g.options.map(o=>o.id):g.lines).slice().sort().join(',');
 let autoOn=false,autoTimer=null,lastAutoKey='',lastAutoMsg='';
+// 자동 스캔 타이머: 게임 창이 브라우저를 덮으면 크롬이 페이지 타이머를 1초~1분 간격으로 늦춤 → 스캔이 멈춘 것처럼 됨.
+// 작업 스레드(Web Worker)의 타이머는 늦추지 않으므로 거기서 시간을 재고 신호만 받음. (안 되면 보통 타이머로)
+const autoClock=(()=>{
+ let w=null,fn=null;
+ try{
+  const url=URL.createObjectURL(new Blob(['let t=null;onmessage=e=>{clearTimeout(t);if(e.data>=0)t=setTimeout(()=>postMessage(0),e.data);};'],{type:'text/javascript'}));
+  w=new Worker(url);URL.revokeObjectURL(url);w.onmessage=()=>{const f=fn;fn=null;f&&f();};
+ }catch(e){w=null;}
+ return {set(f,ms){fn=f;if(w)w.postMessage(ms);else autoTimer=setTimeout(()=>{const g=fn;fn=null;g&&g();},ms);},
+  clear(){fn=null;if(w)w.postMessage(-1);clearTimeout(autoTimer);}};
+})();
 // 알림음: 남김 = 딩동(높은음→낮은음 종소리), 분해 = 삐삐(짧고 높은 경고음 두 번), 이미 있음 = 띵 한 번
 // 음악을 틀어 놓아도 들리도록 크게(볼륨 조절 가능), 음악에 묻히지 않는 높은 음역 + 배음 있는 파형 사용
 function beep(kind){
@@ -1334,7 +1351,7 @@ function addScanned(gear){
  const j=judge(gear),d=describe(gear)+(gear.sockets?' · 소켓 '+sockText(gear.sockets)+(gear.sockNote?' ('+gear.sockNote+')':''):'')+(gear.job?' · '+JOB_KO[gear.job]:'');
  const where=gear.cell!=null?' · '+(gear.cell+1)+'번 칸':'';
  if(j.v==='X'){
-  beep('bad');logScan('bad','X 분해 · '+j.why+' · '+d+where);markCell(gear.cell,'X',d);
+  beep('bad');logScan('bad','X 분해 · '+j.why+' · '+d+where);
   return {kind:'bad',msg:'X 분해 ('+j.why+') · '+d+where};
  }
  const added=[],dups=[];
@@ -1368,7 +1385,7 @@ function addScanned(gear){
  const sound=kind==='ok'&&!added.includes('스킬')?'sock':kind;
  const tag=j.v==='?'?'? 확인 필요 · 추가 안 함 ['+j.why+']':j.v+(j.v==='O'&&!j.skill?' 소켓만 남김':' 남김')+' ['+j.why+']';
  const what=added.length?' · '+added.join('·')+' 장비로 추가':dups.length?' · 이미 목록에 있음 (건너뜀'+(filled?', 소켓 정보 보완':'')+(dupWith?' · '+dupWith:'')+')':'';
- beep(sound);const li=logScan(kind,tag+what+' · '+d+where);markCell(gear.cell,j.v,d);
+ beep(sound);const li=logScan(kind,tag+what+' · '+d+where);
  if(j.v==='?'){const rb=li.querySelector('.rep-log');if(rb){rb.classList.add('hot');rb.textContent='🙋 틀렸어요';}}
  if(j.v==='?'&&prefs.sockRule&&!gear.sockConfirmed){try{sockConfirm(li,{...gear,sockConfirmed:true},lastScanCtx);}catch(e){}}
  return {kind,msg:tag+what+' · '+d+where+(added.length?' · F3으로 취소':'')+(j.v==='?'&&prefs.sockRule?' · 아래 스캔 기록에서 소켓 색을 확인해 주세요':'')};
@@ -1435,21 +1452,21 @@ function autoTick(){
   shot.width=Math.round(w*k);shot.height=Math.round(h*k);
   shot.getContext('2d',{willReadFrequently:true}).drawImage(captureVideo,0,0,shot.width,shot.height);
   try{sockRetryStep();}catch(e){sockRetry=null;}
-  autoTimer=setTimeout(autoTick,250);return;
+  autoClock.set(autoTick,250);return;
  }
  if(captureVideo?.videoWidth&&!captureBusy)fillShot(captureVideo,captureVideo.videoWidth,captureVideo.videoHeight,false,true);
- autoTimer=setTimeout(autoTick,700);
+ autoClock.set(autoTick,700);
 }
 function startAutoScan(){
  if(!captureVideo)return;
  autoOn=true;lastAutoKey='';lastTipSig='';autoNoIcon=0;
  try{(beep.ctx||(beep.ctx=new AudioContext())).resume();}catch(e){}
  $('autoScan').textContent='자동 스캔 중지';$('autoScan').classList.remove('primary');
- $('captureStatus').textContent='자동 스캔 중 · 게임으로 돌아가 장비에 마우스를 올리세요. (띵동 = 추가, 낮은 소리 = 이미 있음, 둔탁한 소리 = 3줄 아님)';
+ $('captureStatus').textContent='자동 스캔 중 · 게임으로 돌아가 장비에 마우스를 올리세요. (딩동 = 스킬 장비로 남김, 띠리링 = 소켓 장비로만 남김, 띵 = 이미 있음, 삐삐 = 분해)';
  autoTick();
 }
 function stopAutoScan(){
- autoOn=false;clearTimeout(autoTimer);sockRetry=null;
+ autoOn=false;autoClock.clear();sockRetry=null;
  $('autoScan').textContent='자동 스캔 시작';$('autoScan').classList.add('primary');
 }
 $('autoScan').onclick=()=>autoOn?stopAutoScan():startAutoScan();
@@ -2012,9 +2029,7 @@ $('autoBackup').onclick=async()=>{
 };
 abInit();
 
-/* 인벤토리 O/X 표시 기능은 삭제함 (호출부 호환용 빈 함수) */
-function markCell(){}
-function locateCell(){return null;}
+/* 인벤토리 O/X 표시 기능은 삭제함 */
 try{localStorage.removeItem('quanah-inventory-v1');}catch(e){}
 
 
@@ -2094,7 +2109,7 @@ try{localStorage.removeItem('quanah-buffwatch-v1');localStorage.removeItem('quan
    Google Apps Script(개발자 구글 시트/드라이브)로 전송한다. */
 const REPORT_URL='https://script.google.com/macros/s/AKfycbw8cV2kGwJSxQkVJwp5XSjRvSNIwKXkMywMzyinlZM9JimGD2DMzgkM8UGe6-jOwRmQ/exec';
 const reportUrl=()=>{try{return localStorage.getItem('quanah-report-url')||REPORT_URL;}catch(e){return REPORT_URL;}};
-const APP_VER='2026-12-09';
+const APP_VER='2026-12-09b';
 let lastScanCtx=null;
 function rememberScan(best,raw,gear){
  let img='';
