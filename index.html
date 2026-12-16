@@ -732,7 +732,7 @@ const slotWordsEn=[['hat',0],['helmet',0],['top',1],['shirt',1],['pants',2],['bo
 const slotWordsKo=[['모자',0],['상의',1],['하의',2],['장갑',3],['신발',4],['망토',5]];
 // 순서 중요: 직업 → 보스/크리/방무 → 공마 → 일반 데미지
 const skillPatterns=[
- ['leap',/d[il1]men[s5][il1][o0]na[l1]|\bleap\b|차원|도약/],
+ ['leap',/d[il1]men[s5][il1][o0]n(?:a[l1]|c)|\bleap\b|차원|도약/], // OCR: Dimensioncd Lecip
  ['white',/wh[il1]te\s*h[o0][l1]e|h[il1]te\s*h[o0][l1]e|화이트|화이트\s*홀/], // OCR: ffhite·vvhite Hole
  ['registry',/reg[il1]s?t[ry]+|레지스트리/],
  ['warrior',/warr[il1][o0]r|(?:w|vv|v)[a@il1]rr[il1][o0]r|전사/], // OCR: virrior·vvarrior
@@ -744,7 +744,7 @@ const skillPatterns=[
  ['boss',/\b[b8][o0ae][s5]{2}\b|보스/],
  ['crit',/[ce]r[il1]t[il1]?c|cr[il1]t|크리티컬|크리/],
  ['atk',/att?[a@]?c?k\s*p[o0][wv]{1,2}er|attack\s*p|mag[il1]c\s*att|p[o0]wer\s*&?\s*mag[il1]c|attack\s*&?\s*att\b|공격력|마력/], // 두 줄로 섞여 읽힌 'Power Magic' / 'Attack ATT Enhancement'
- ['damage',/d[a@](?:m|rn|nn|n)[a@][gq9]e|데미지/]
+ ['damage',/d[a@o0](?:m|rn|nn|n)[a@][gq9]e|데미지/] // OCR: Domage
 ];
 const prefsKey='quanah-capture-prefs';
 let prefs={lang:'eng',fallback:'entry',only3:true,skipDup:true,sound:true,sockRule:true,sockColors:['red','gray','green','prismatic'],myJob:'warrior',myStat:'',volume:90,invXOnly:false,junkSkills:['boss','damage','ied']};
@@ -862,25 +862,44 @@ const HOLO=/h[o0][l1][o0]gr?a?m|홀로그램/i;
 const STOP=/scroll\s*enhance|jewel\s*stat|potential\s*:|잠재\s*옵션|주문서/i;
 // 스킬 줄 읽기: "[Hologram]" 이 나올 때마다 새 옵션으로 끊어서 본다.
 // OCR이 "+1"을 빠뜨리거나 두 줄을 한 줄로 붙여 읽어도 옵션을 각각 잡는다.
+// 긴 스킬 이름이 여러 줄로 쪼개진 경우 합친다:
+// "Attack Power & Magic ATT Enhancement" / "[Hologram]" / "Skill Lv. +1" → 한 줄로
+const LONE_HOLO=/^[\[({]?\s*h[o0][l1][o0]gr?a?m\s*[\]})j|1l]?$/i;
+const HAS_LV=/[+＋]\s*[1il!|\]]|\bl[vwyu]{1,2}\b|level|[+＋]\s*$/i;
+function joinSplitNames(rows){
+ const rs=rows.map(r=>({...r,text:r.text.replace(/\s+/g,' ').trim()}));
+ for(let i=0;i<rs.length;i++){
+  if(!/(?:enhancement|attack(?:\s+s?kill)?)\s*$/i.test(rs[i].text)||HAS_LV.test(rs[i].text))continue;
+  let j=i+1,holo=HOLO.test(rs[i].text);
+  if(rs[j]&&LONE_HOLO.test(rs[j].text)){holo=true;j++;}
+  const nx=rs[j];
+  if(!nx||!/^\W*\w{0,3}\W*(?:s?kill\b|level\b|l[vwyu]\b)/i.test(nx.text))continue;
+  if(i>0&&LONE_HOLO.test(rs[i-1].text)){holo=true;rs[i-1].text='';}
+  rs[i].text=(holo&&!HOLO.test(rs[i].text)?'[Hologram] ':'')+rs[i].text+' '+nx.text.replace(/^\W*\w{0,3}\W*(?=s?kill|level|l[vwyu])/i,'');
+  for(let k=i+1;k<=j;k++)rs[k].text='';
+ }
+ return rs.filter(r=>r.text);
+}
 function parseOptions(rows){
  const options=[];
- for(const r of splitRows(rows)){
-  let raw=r.text.replace(/\s+/g,' ').trim();
+ for(const r of joinSplitNames(splitRows(rows))){
+  let raw=r.text;
   const stop=raw.search(STOP);
   if(stop>=0)raw=raw.slice(0,stop);
   for(const seg of raw.split(/(?=[\[({]?\s*h[o0][l1][o0]gr?a?m)/i)){
    if(seg.trim().length<4)continue;
    // OCR이 "[Hologram]"을 빠뜨려도 "… Attack/Enhancement Skill … Lv. +1" 형태면 스킬 줄로 본다
-   const holo=HOLO.test(seg)||/(?:attack|enhancement)\s+skill\b.*(?:\bl[vwy]\b|level|[+＋]\s*[1il])/i.test(seg);
-   let name=seg.replace(/[+＋]\s*[1il!|\]][\s\S]*$/,'').replace(/[\s|]+$/,'').replace(/(?:\s+skill)?(?:\s+level)?(?:\s+l[vwy][.:,]?)?\s*$/i,'').trim();
+   // 작은 화면에서는 "Lv. +1"이 "Lu. +", "Skill"이 "kill"로 읽히기도 함
+   const holo=HOLO.test(seg)||/(?:attack|enhancement)\s+s?kill\b.*(?:\bl[vwyu]\b|level|[+＋]\s*[1il]|[+＋]\s*$)/i.test(seg);
+   let name=seg.replace(/[+＋]\s*[1il!|\]][\s\S]*$/,'').replace(/[+＋]\s*$/,'').replace(/[\s|]+$/,'').replace(/(?:\s+s?kill)?(?:\s+level)?(?:\s+l[vwyu][.:,]?)?\s*$/i,'').trim();
    const lower=norm(name);
    const known=classify(lower.replace(HOLO,''));
    if(holo){
-    if(!known&&!(/[+＋]\s*[1il!|\]]|\bl[vwy]\b|level|skill/i.test(seg)&&/enhance|attack/.test(lower)))continue;
+    if(!known&&!(/[+＋]\s*[1il!|\]]|\bl[vwyu]\b|level|skill/i.test(seg)&&/enhance|attack/.test(lower)))continue;
     if(known==='damage'&&!/enh|ance|ment|강화/.test(lower))continue;
    }else{
     // [Hologram] 없이 나오는 건 차원 도약·화이트 홀·레지스트리 + 레벨 표시뿐 (스탯 줄 제외)
-    if(!['leap','white','registry'].includes(known)||!/[+＋]\s*[1il!|\]]|\bl[vwy]\b|level/i.test(seg))continue;
+    if(!['leap','white','registry'].includes(known)||!HAS_LV.test(seg))continue;
     name=name.replace(/^.*?(?=d[il1]men|[a-z]*h[il1]te\s*h[o0][l1]e|reg[il1]|차원|화이트|레지)/i,'');
    }
    const id=known||'other';
@@ -1122,10 +1141,11 @@ async function recognizeFrame(crop=null,auto=false){
  if(!auto){$('captureStatus').textContent='툴팁 인식 준비 중…';$('readOptions').textContent='';$('rawText').textContent='';}
  const t0=performance.now();
  try{
-  const panels=crop?[]:locateTooltipPanels(shot.getContext('2d').getImageData(0,0,shot.width,shot.height));
-  // 원래 툴팁 찾기가 실제 게임 화면에서 실패하면, 장비 아이콘 상자 위치로 툴팁 범위를 잡는다 (전체 화면 OCR은 6초 이상 걸림)
+  // 툴팁 위치: 장비 아이콘 상자를 먼저 찾는다 (가장 정확 · 비교 툴팁이면 왼쪽 = 마우스 올린 장비).
+  // 못 찾으면 예전 방식(툴팁 색 띠)으로. 둘 다 실패하면 전체 화면 OCR(6초 이상 걸림)
   let iconTip=null;
-  if(!crop&&!panels.length){try{iconTip=tooltipFromIcon();if(iconTip)panels.push(iconTip);}catch(e){}}
+  if(!crop){try{iconTip=tooltipFromIcon();}catch(e){}}
+  const panels=crop?[]:iconTip?[iconTip]:tooltipFromIcon.panels||locateTooltipPanels(shot.getContext('2d').getImageData(0,0,shot.width,shot.height));
   if(auto&&!crop){
    // 같은 툴팁이 그대로 떠 있으면 다시 읽지 않음 (새 장비에 마우스를 올리면 바로 다음 차례에 읽음)
    if(iconTip){
@@ -1170,7 +1190,7 @@ async function recognizeFrame(crop=null,auto=false){
    if(run!==captureRun)return;
    const words=readWords(data.tsv||'').map(w=>({...w,x:w.x/s+rect.x,y:w.y/s+rect.y,w:w.w/s,h:w.h/s}));
    const a=analyzeWords(words);
-   if(panels.length>1)a.paired=true;
+   if(panels.length>1||iconTip?.pair)a.paired=true;
    raw+='── 시도 '+(i+1)+' ('+mode+', psm '+psm+(rect===full?', 전체 화면':', 툴팁 영역')+') ──\n'+a.rows.map(r=>r.text).join('\n')+'\n\n';
    if(score(a)>score(best))best=a;
    if(score(best)>=140)break;
@@ -1195,7 +1215,7 @@ async function recognizeFrame(crop=null,auto=false){
    captureResult=gear;
    $('useCapture').disabled=false;
    $('readOptions').textContent=[gear.name,...gear.options.map(o=>o.name+' +1')].join('\n');
-   $('captureStatus').textContent=(best.paired?'왼쪽 툴팁 · ':'')+slots[gear.slot]+' · 스킬 '+gear.options.length+'줄 · '+gear.method+' ('+secs+')';
+   $('captureStatus').textContent=(best.paired?'비교 툴팁 → 왼쪽(마우스 올린 장비)을 읽음 · ':'')+slots[gear.slot]+' · 스킬 '+gear.options.length+'줄 · '+gear.method+' ('+secs+')';
    if(autoAddPending){
     autoAddPending=false;captureResult=null;$('useCapture').disabled=true;
     $('captureStatus').textContent=addScanned(gear).msg+' ('+secs+')';
@@ -1399,9 +1419,10 @@ function addScanned(gear){
 // (화면 공유 영상은 프레임마다 압축 상태가 조금씩 달라서 한 번 애매해도 몇 번 더 읽으면 대부분 확실해짐)
 let sockRetry=null;
 const RETRY_READS=5;
-function startSockRetry(gear,secs){
+function startSockRetry(gear,secs,rect=null){
  const t=tooltipFromIcon();
- sockRetry={gear,secs,reads:[gear.sockets.slice()],icon:t?t.icon:null,started:performance.now()};
+ // 아이콘 상자를 못 찾는 화면(툴팁이 밝은 창 위에 겹쳐 상자 안쪽이 어둡게 보임 등)이면 처음 읽은 툴팁 영역을 그대로 다시 읽음
+ sockRetry={gear,secs,reads:[gear.sockets.slice()],icon:t?t.icon:null,rect:t?null:rect,started:performance.now()};
  $('captureStatus').textContent='자동 스캔 중 · 소켓이 애매해서 다시 확인하는 중… (1/'+RETRY_READS+') 마우스를 그대로 두세요';
 }
 function finishSockRetry(sockets,unsure,note){
@@ -1412,6 +1433,7 @@ function finishSockRetry(sockets,unsure,note){
 }
 // 여러 번 읽은 결과로 다수결: 가장 많이 나온 보석 수를 고르고, 자리마다 가장 많이 나온 색. 60% 넘게 일치하면 확정
 function voteSockets(reads){
+ const valid=reads.filter(r=>r&&r.length);if(valid.length)reads=valid;
  const byLen={};for(const r of reads)(byLen[r.length]=byLen[r.length]||[]).push(r);
  const [len,group]=Object.entries(byLen).sort((a,b)=>b[1].length-a[1].length)[0];
  const out=[];let ok=group.length>=Math.ceil(reads.length*.6);
@@ -1424,19 +1446,21 @@ function voteSockets(reads){
 }
 function sockRetryStep(){
  const r=sockRetry;
- const t=tooltipFromIcon();
+ const t=r.rect&&!r.icon?r.rect:tooltipFromIcon();
  // 툴팁이 사라지거나 다른 장비로 바뀌면 지금까지 결과로 마무리
- if(!t||!r.icon||Math.abs(t.icon.x-r.icon.x)>r.icon.L*.3||Math.abs(t.icon.y-r.icon.y)>r.icon.L*.3){
+ if(!t||!r.rect&&(!r.icon||Math.abs(t.icon.x-r.icon.x)>r.icon.L*.3||Math.abs(t.icon.y-r.icon.y)>r.icon.L*.3)){
   const v=voteSockets(r.reads);finishSockRetry(v.sockets,!v.sure||r.reads.length<3,'툴팁이 바뀌어 '+r.reads.length+'번만 읽음');return;
  }
  const s=detectSockets(t);
  if(s&&!s.unsure){finishSockRetry(s,false,(r.reads.length+1)+'번째 읽기에서 확실해짐');return;}
+ // 영역만 아는 경우 툴팁이 사라져도 알 수 없으므로 시간으로 끝냄
+ if(!s&&performance.now()-r.started>2500){const v=voteSockets(r.reads);finishSockRetry(v.sockets,!v.sure||r.reads.length<3,'툴팁이 바뀌어 '+r.reads.length+'번만 읽음');return;}
  if(s)r.reads.push(s.slice());
  if(r.reads.length>=RETRY_READS){const v=voteSockets(r.reads);finishSockRetry(v.sockets,!v.sure,RETRY_READS+'번 읽고 다수결'+(v.sure?'로 확정':' — 그래도 애매함'));return;}
  $('captureStatus').textContent='자동 스캔 중 · 소켓이 애매해서 다시 확인하는 중… ('+r.reads.length+'/'+RETRY_READS+') 마우스를 그대로 두세요';
 }
 function handleAutoResult(gear,best,secs,retried=false){
- if(gear&&!retried&&prefs.sockRule&&gear.sockets&&gear.sockets.unsure&&autoOn){startSockRetry(gear,secs);return;}
+ if(gear&&!retried&&prefs.sockRule&&gear.sockets&&gear.sockets.unsure&&autoOn){startSockRetry(gear,secs,best?.tipRect||null);return;}
  if(!gear){
   // 툴팁이 없거나 못 읽음 → 같은 장비를 다시 올리면 다시 처리되도록 기억을 지운다
   lastAutoKey='';
@@ -1446,7 +1470,7 @@ function handleAutoResult(gear,best,secs,retried=false){
  // 같은 툴팁을 계속 보고 있으면 다시 처리하지 않음 (소켓 인식이 프레임마다 흔들려도 같은 장비로 봄)
  const key=gearKey(gear)+'@'+gear.cell+'@'+(j0=>j0.skill?'':sockSig(gear.sockets))(judge(gear));
  if(key===lastAutoKey){$('captureStatus').textContent='자동 스캔 중 · '+lastAutoMsg;return;}
- lastAutoKey=key;lastAutoMsg=addScanned(gear).msg;
+ lastAutoKey=key;lastAutoMsg=(best?.paired?'비교 툴팁 → 왼쪽(마우스 올린 장비)을 읽음 · ':'')+addScanned(gear).msg;
  $('captureStatus').textContent='자동 스캔 중 · '+lastAutoMsg+' ('+secs+')';
 }
 function autoTick(){
@@ -1554,15 +1578,27 @@ function findIconBoxes(rect,minL=40,firstOnly=true,white=190){
 // 화면 전체에서 툴팁 위치를 추정: 가장 큰 아이콘 상자들 중 맨 왼쪽(비교 툴팁이면 왼쪽 = 마우스 올린 장비)
 // 상자 기준 툴팁 범위: 왼쪽 0.3L, 오른쪽 4.3L, 위 1.8L(장비명), 아래 8L(스킬 줄까지)
 function tooltipFromIcon(){
- let {boxes}=findIconBoxes({x:0,y:0,w:shot.width,h:shot.height},50,false);
- if(!boxes.length)boxes=findIconBoxes({x:0,y:0,w:shot.width,h:shot.height},60,false,160).boxes;
+ tooltipFromIcon.panels=null;
+ const FULL={x:0,y:0,w:shot.width,h:shot.height};
+ let {boxes}=findIconBoxes(FULL,50,false);
+ // 상자가 하나뿐이면 흐린 기준으로 한 번 더 → 비교 툴팁의 다른 쪽(왼쪽 = 마우스 올린 장비)이 흐려서 빠진 경우를 잡음
+ if(boxes.length<2){
+  const more=findIconBoxes(FULL,60,false,160).boxes;
+  for(const q of more)if(!boxes.some(b=>Math.abs(b.x-q.x)<b.L*.3&&Math.abs(b.y-q.y)<b.L*.3))boxes.push(q);
+ }
+ // 툴팁이 밝은 인벤토리 창 위에 반투명하게 겹치면 상자 안쪽이 더 어둡게(밝기 140~185) 찍힘
+ // → 화면 전체가 아니라 툴팁 색 띠로 찾은 영역 안에서만 한 번 더 (빠르게)
+ if(!boxes.length){
+  const ps=tooltipFromIcon.panels=locateTooltipPanels(shot.getContext('2d',{willReadFrequently:true}).getImageData(0,0,shot.width,shot.height));
+  for(const p of ps.slice(0,2)){const r=findIconBoxes(p,60,false,140);boxes.push(...r.boxes);}
+ }
  if(!boxes.length)return null;
  // 비교 툴팁은 같은 크기 상자 2개가 같은 높이에 나란히 있음 → 그 왼쪽. 없으면 가장 큰 상자
  const pair=boxes.filter(p=>boxes.some(q=>q!==p&&Math.abs(q.L-p.L)<=p.L*.06&&Math.abs(q.y-p.y)<=p.L*.1&&q.x>p.x)).sort((p,q)=>q.L-p.L||p.x-q.x)[0];
  const maxL=Math.max(...boxes.map(b=>b.L));
  const b=pair||boxes.filter(b=>b.L>=maxL*.85).sort((p,q)=>p.x-q.x||p.y-q.y)[0];
  const x=Math.max(0,Math.round(b.x-b.L*.3)),y=Math.max(0,Math.round(b.y-b.L*1.8));
- return {x,y,w:Math.round(Math.min(shot.width-x,b.L*4.3)),h:Math.round(Math.min(shot.height-y,b.L*8.2)),icon:b};
+ return {x,y,w:Math.round(Math.min(shot.width-x,b.L*4.3)),h:Math.round(Math.min(shot.height-y,b.L*8.2)),icon:b,pair:!!pair};
 }
 // 툴팁 모양 지문: 아이콘 상자와 장비명 줄을 작게 줄여 밝기를 비교 (같은 장비 툴팁이면 같음)
 let lastTipSig='',autoNoIcon=0;
@@ -1584,6 +1620,7 @@ function detectSockets(rect){
  const leftOk=b=>b&&!(rect.w>b.L*6&&b.x-rect.x>rect.w*.5);
  let r=findIconBoxes(rect,40,false),b=pick(r.boxes);
  if(!leftOk(b)){const r2=findIconBoxes(rect,40,false,160),b2=pick(r2.boxes);if(b2&&(!b||b2.x<b.x)){r=r2;b=b2;}}
+ if(!b){const r3=findIconBoxes(rect,60,false,140),b3=pick(r3.boxes);if(b3){r=r3;b=b3;}}
  const {px}=r;
  if(!b)return null;
  // 툴팁 영역이 넓은데(창 두 개 폭) 찾은 상자가 오른쪽 절반에만 있으면 = 왼쪽 장비 상자를 못 찾은 것
@@ -2114,7 +2151,7 @@ try{localStorage.removeItem('quanah-buffwatch-v1');localStorage.removeItem('quan
    Google Apps Script(개발자 구글 시트/드라이브)로 전송한다. */
 const REPORT_URL='https://script.google.com/macros/s/AKfycbw8cV2kGwJSxQkVJwp5XSjRvSNIwKXkMywMzyinlZM9JimGD2DMzgkM8UGe6-jOwRmQ/exec';
 const reportUrl=()=>{try{return localStorage.getItem('quanah-report-url')||REPORT_URL;}catch(e){return REPORT_URL;}};
-const APP_VER='2026-12-09c';
+const APP_VER='2026-12-16';
 let lastScanCtx=null;
 function rememberScan(best,raw,gear){
  let img='';
@@ -2134,7 +2171,8 @@ function scanRead(ctx){
  const g=ctx.gear,b=ctx.best;
  const slot=g?g.slot:(b?.slot??null);
  const opts=(g?g.options:(b?.options||[])).map(o=>o.id||'other');
- const sockets=(g?g.sockets:b?.sockets)||[];
+ // 확실하지 않아 장비에 안 넣은 소켓도, 앱이 읽은 색은 신고 창에 그대로 보여 줌
+ const sockets=(g?.sockets?.length?g.sockets:b?.sockets)||[];
  const job=(g?g.job:b?.job)||null;
  return {slot,lines:opts,sockets:[...sockets].slice(0,3),job};
 }
@@ -2343,7 +2381,7 @@ const EX={
 '장비명':'item name','부위 표기':'slot label','부위 미인식 → 등록란 선택 부위':'slot not read → used the slot selected under Add gear',
 '인식 모듈을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.':'Couldn’t load the text-recognition module. Check your internet connection.','인식 모듈 준비 중':'Preparing text recognition',
 '툴팁 읽는 중':'Reading tooltip','취소할 자동 추가 장비가 없습니다.':'Nothing auto-added to undo.','아직 이전 캡처를 읽는 중이에요.':'Still reading the previous capture.','툴팁 인식 준비 중…':'Preparing tooltip reading…',
-'자동 스캔 중':'Auto scanning','자동 스캔':'Auto scan','읽는 중':'reading','부위 직접 선택':'pick slot manually','왼쪽 툴팁':'Left tooltip',
+'자동 스캔 중':'Auto scanning','자동 스캔':'Auto scan','읽는 중':'reading','부위 직접 선택':'pick slot manually','왼쪽 툴팁':'Left tooltip','비교 툴팁 → 왼쪽(마우스 올린 장비)을 읽음':'Comparison tooltip → read the left one (the item you hovered)',
 '캡처한 화면이 비어 있어요. 게임 창이 최소화돼 있지 않은지 확인하고 다시 공유하세요.':'The captured screen is blank. Make sure the game window isn’t minimized, then share it again.',
 '이 브라우저에서는 화면 공유를 사용할 수 없어요. Edge나 Chrome을 쓰거나 이미지를 입력하세요.':'Screen sharing isn’t available in this browser. Use Chrome or Edge, or load an image.',
 '공유가 종료됐습니다.':'Sharing stopped.',
