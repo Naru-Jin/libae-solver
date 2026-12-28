@@ -224,6 +224,46 @@ section[data-fold].folded>:first-child h2,section[data-fold].folded>h2{margin-bo
 .gem-total{margin-left:auto;font-size:13px;font-weight:700;color:var(--ink2)}
 ::selection{background:#f6cfb3}
 
+/* 탭 · 사냥터 도움기 */
+.tabs{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-top:14px;border-bottom:1px solid var(--line2)}
+.tabs [role=tablist]{display:flex;gap:4px}
+.tabs [role=tab]{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;padding:10px 14px;font-size:15px;color:var(--muted);margin-bottom:-1px}
+.tabs [role=tab]:hover{background:transparent;color:var(--ink)}
+.tabs [role=tab][aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent);font-weight:750}
+.tabs .lang-switch{margin-bottom:8px}
+main[data-tab=hunt]>:not(.tabs):not(#huntView):not(footer){display:none!important}
+main:not([data-tab=hunt])>#huntView{display:none}
+.hunt-head{padding:28px 0 18px}
+.hunt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+.hunt-wide{grid-column:1/-1}
+.hunt-time{font-size:52px;font-weight:800;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:10px 0 4px}
+.hunt-time[data-s=paused]{color:var(--muted)}.hunt-time[data-s=done]{color:var(--bad)}
+.hunt-bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:8px 0 14px}
+.hunt-bar>i{display:block;height:100%;width:100%;background:var(--accent)}
+.hunt-set{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.hunt-set input[type=number]{width:74px}
+.al-now{display:flex;align-items:center;gap:14px;margin:12px 0}
+.al-now canvas{width:64px;height:64px;image-rendering:pixelated;border:1px solid var(--line2);border-radius:8px;background:#f6f2ea;flex:none}
+.al-state{font-size:17px;font-weight:750}
+.al-state[data-s=on]{color:var(--ok)}.al-state[data-s=gone]{color:var(--bad)}
+.hl-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.hl-form label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600}.hl-form input{width:100%;font-weight:400}
+.hl-form input[aria-invalid=true]{border-color:var(--bad)}
+.hl-sum{display:flex;flex-wrap:wrap;gap:6px 32px;margin:16px 0 10px}.hl-sum span{color:var(--muted);font-size:12.5px}
+.hl-scroll{overflow:auto;max-height:420px}#hlTable{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+#hlTable th{position:sticky;top:0;background:var(--paper);text-align:left;font-size:12px;color:var(--muted);font-weight:600}
+#hlTable :is(th,td){padding:7px 10px 7px 0;border-bottom:1px solid var(--line);white-space:nowrap}#hlTable td:nth-child(7){white-space:normal}
+#hlTable button{padding:2px 9px;font-size:12px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#alPick{margin-top:12px}
+#alPickBox{overflow:auto;max-height:460px;border:1px solid var(--line2);border-radius:8px;background:#222}
+#alPickBox>div{position:relative;width:max-content}
+#alPickCanvas{display:block;cursor:crosshair;image-rendering:pixelated;touch-action:none}
+#alPickSel{position:absolute;border:2px solid #ffd23e;box-shadow:0 0 0 1px #000;pointer-events:none}
+#huntAlarm{position:fixed;inset:0 0 auto 0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 18px;padding:16px;background:#b4322a;color:#fff}
+#huntAlarm[hidden]{display:none}
+#huntAlarm strong{font-size:21px}
+
+@media(max-width:860px){.hunt-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){.hero{grid-template-columns:1fr;padding-top:24px}.hero-side{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:14px}.steps{grid-template-columns:1fr}.steps li+li{border-left:0;border-top:1px solid var(--line)}.file-pick{margin-left:0}}
 @media(max-width:800px){.grid{grid-template-columns:1fr;grid-template-areas:"entry" "result" "inventory" "goals"}}
 @media(max-width:480px){#inventory{grid-template-columns:1fr}}
@@ -234,6 +274,7 @@ section[data-fold].folded>:first-child h2,section[data-fold].folded>h2{margin-bo
 <body>
 <div class="topbar"><span aria-hidden="true">🍄</span> Quanah</div>
 <main>
+<div class="tabs"><div role="tablist" aria-label="메뉴"><button type="button" role="tab" id="tabCalc" aria-selected="true">장비 계산기</button><button type="button" role="tab" id="tabHunt" aria-selected="false" aria-controls="huntView" tabindex="-1">사냥터 도움기</button></div></div>
 <header class="hero">
 <div class="hero-text">
 <div class="eyebrow">MapleStory · Quanah · Libae's Supercharged</div>
@@ -325,8 +366,63 @@ section[data-fold].folded>:first-child h2,section[data-fold].folded>h2{margin-bo
 </section>
 </div>
 </div>
+<div id="huntView" role="tabpanel" aria-labelledby="tabHunt">
+<div class="hunt-head"><h1>사냥터 도움기</h1><p class="lead" style="margin:0">알레리아의 영약이 꺼지면 알려주고, 재획과 회수 시간을 재고, 수익을 기록해요.</p><div class="row" style="margin-top:14px"><button type="button" id="miniBtn">미니 창 띄우기</button><span id="miniMsg" class="compact muted" role="status">게임 위에 남은 시간과 알레리아 상태를 작은 창으로 띄워요.</span></div></div>
+<div class="hunt-grid">
+<section class="card" aria-labelledby="hcTitle">
+<h2 id="hcTitle">회수 타이머</h2>
+<div class="hunt-time" id="hcTime" role="timer">2:00</div>
+<p class="compact muted" id="hcInfo" style="margin:0"></p>
+<div class="hunt-bar"><i id="hcBar"></i></div>
+<div class="row"><button type="button" id="hcGo" class="primary">시작</button><button type="button" id="hcNow">지금 회수했어요</button><button type="button" id="hcReset">초기화</button></div>
+<div class="row compact hunt-set"><label>회수 간격 <input type="number" id="hcEvery" min="5" max="3600" step="5"> 초마다</label><span id="hcPresets" class="row"></span></div>
+</section>
+<section class="card" aria-labelledby="hmTitle">
+<h2 id="hmTitle">재획 타이머</h2>
+<div class="hunt-time" id="hmTime" role="timer">30:00</div>
+<p class="compact muted" id="hmInfo" style="margin:0"></p>
+<div class="hunt-bar"><i id="hmBar"></i></div>
+<div class="row"><button type="button" id="hmGo" class="primary">시작</button><button type="button" id="hmReset">초기화</button></div>
+<div class="row compact hunt-set"><label>재획 시간 <input type="number" id="hmMin" min="1" max="1440" step="1"> 분 동안</label><span id="hmPresets" class="row"></span></div>
+<div class="compact" style="margin-top:8px"><label><input type="checkbox" id="hmLink"> 회수 타이머도 함께 시작하고 멈추기</label></div>
+</section>
+<section class="card hunt-wide" aria-labelledby="alTitle">
+<h2 id="alTitle">알레리아 탐지기</h2>
+<div class="al-now"><canvas id="alThumb" width="32" height="32" aria-hidden="true"></canvas><div><div class="al-state" id="alState" role="status"></div><div class="compact muted" id="alInfo"></div></div></div>
+<div class="row"><button type="button" id="alShare" class="primary">게임 창 공유</button><button type="button" id="alPickBtn">알레리아 아이콘 지정</button><button type="button" id="alGo">감시 시작</button></div>
+<div id="alPick" hidden>
+<p class="compact" style="margin:0 0 8px"><b>알레리아의 영약 아이콘을 테두리까지 드래그해서 감싸 주세요.</b> 한 번 지정하면 저장돼요.</p>
+<div id="alPickBox"><div><canvas id="alPickCanvas" aria-label="게임 화면. 알레리아 아이콘을 드래그해서 선택"></canvas><div id="alPickSel" hidden></div></div></div>
+<div class="row" style="margin-top:8px"><button type="button" id="alSave" class="primary" disabled>이 아이콘으로 저장</button><button type="button" id="alShot">화면 다시 찍기</button><button type="button" id="alWide">전체 화면에서 고르기</button><button type="button" id="alCancel">취소</button></div>
+<p class="compact" id="alPickMsg" role="status" style="margin:6px 0 0"></p>
+</div>
+</section>
+<section class="card hunt-wide" aria-labelledby="hlTitle">
+<h2 id="hlTitle">사냥 기록</h2>
+<form id="hlForm" novalidate>
+<div class="hl-form">
+<label>시작 메소<input id="hlM0" autocomplete="off" placeholder="12억 3400만"></label><label>끝 메소<input id="hlM1" autocomplete="off" placeholder="15억 200만"></label>
+<label>시작 경험치 % (선택)<input id="hlE0" inputmode="decimal" autocomplete="off" placeholder="42.63"></label><label>끝 경험치 % (선택)<input id="hlE1" inputmode="decimal" autocomplete="off" placeholder="43.1"></label>
+<label>사냥한 시간(분)<input id="hlMin" inputmode="numeric" autocomplete="off" placeholder="비우면 재획 타이머 시간"></label><label>메모 (선택)<input id="hlMemo" maxlength="40" autocomplete="off" placeholder="사냥터 이름 등"></label>
+</div>
+<div class="row" style="margin-top:12px"><button type="submit" class="primary">기록 저장</button><span id="hlMsg" class="compact" role="status"></span></div>
+</form>
+<p id="hlEmpty" class="compact muted" style="margin:14px 0 0">기록을 저장하면 시간당 메소와 경험치를 계산해서 여기에 모아요. 기록은 이 브라우저에만 저장돼요.</p>
+<div id="hlSum" class="hl-sum" hidden><div><span>오늘</span> <b id="hlToday"></b></div><div><span>최근 7일</span> <b id="hlWeek"></b></div></div>
+<div class="hl-scroll"><table id="hlTable" hidden><thead><tr><th>저장한 때</th><th>시간</th><th>메소</th><th>시간당 메소</th><th>경험치</th><th>시간당 경험치</th><th>메모</th><th><span class="sr">삭제</span></th></tr></thead><tbody id="hlRows"></tbody></table></div>
+</section>
+<section class="card hunt-wide" aria-labelledby="hsTitle">
+<h2 id="hsTitle">알림 설정</h2>
+<div class="row compact"><label>사냥 알림 볼륨 <input type="range" id="hsVol" min="0" max="100" step="5" style="width:130px"></label><span id="hsVolText"></span>
+<button type="button" data-play="collect">회수 소리</button><button type="button" data-play="soon">1분 전 소리</button><button type="button" data-play="done">재획 종료 소리</button><button type="button" data-play="siren">알레리아 경고음</button>
+<label><input type="checkbox" id="hsNoti"> 윈도우 알림도 띄우기</label></div>
+<p class="compact" id="hsMsg" role="status" style="margin:8px 0 0"></p>
+</section>
+</div>
+</div>
 <footer class="muted compact">참고 <a href="https://freehtmlhost.com/3l-set-solver/" target="_blank" rel="noopener">영어 원본 3L Set Solver</a> · <a href="https://www.nexon.com/maplestory/news/update/47132/v-272-maplayer-one-patch-notes" target="_blank" rel="noopener">GMS v.272 공지</a> · 글자 인식 <a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener">Tesseract.js</a>(Apache-2.0) · 글꼴 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener">Pretendard</a>(OFL) · <a href="vendor/THIRD-PARTY-NOTICES.md" target="_blank" rel="noopener">오픈소스 고지</a> · 팬이 만든 비공식 도구 (넥슨과 무관)</footer>
 </main>
+<div id="huntAlarm" role="alert" hidden><strong>알레리아의 영약이 사라졌어요!</strong><span>죽음 방지가 쓰였거나 시간이 끝났을 수 있어요.</span><button type="button" id="huntAck">경고 끄기</button></div>
 <div id="reportPop" hidden><div class="rep-card" role="dialog" aria-modal="true" aria-labelledby="repTitle">
 <div class="rep-head"><div><strong id="repTitle">어디가 틀렸나요?</strong><div class="compact muted">틀린 줄의 <b>✎ 틀렸어요</b>를 누르고 오른쪽에서 맞는 값을 골라 주세요.</div></div><button id="repClose" type="button" class="rep-x" aria-label="닫기">✕</button></div>
 <div class="rep-body">
@@ -1269,6 +1365,7 @@ function stopSharing(){
  captureVideo=null;
  $('startShare').disabled=false;$('takeFrame').disabled=true;$('endShare').disabled=true;
  stopAutoScan();$('autoScan').disabled=true;
+ HUNT.onShare(false);
 }
 $('startShare').onclick=async()=>{
  $('startShare').disabled=true;
@@ -1279,9 +1376,9 @@ $('startShare').onclick=async()=>{
   captureVideo=el('video');captureVideo.muted=true;captureVideo.playsInline=true;
   captureVideo.srcObject=captureStream;await captureVideo.play();
   $('takeFrame').disabled=false;$('endShare').disabled=false;$('autoScan').disabled=false;
-  warmOcr();
+  warmOcr();HUNT.onShare(true);
   $('captureStatus').textContent='게임 창 공유 중 · "자동 스캔 시작"을 누르면 게임에서 장비에 마우스만 올리면 돼요. (수동: 이 페이지에서 F2)';
- }catch(error){stopSharing();$('captureStatus').textContent=error.message;}
+ }catch(error){stopSharing();HUNT.onShare(false,true);$('captureStatus').textContent=error.message;}
 };
 $('endShare').onclick=()=>{stopSharing();$('captureStatus').textContent='공유가 종료됐습니다.';};
 function captureVideoFrame(){
@@ -2107,6 +2204,7 @@ try{localStorage.removeItem('quanah-inventory-v1');}catch(e){}
 
 
 document.addEventListener('keydown',event=>{
+ if(document.querySelector('main').dataset.tab==='hunt')return; // 단축키는 장비 계산기 탭에서만
  if(event.key==='F3'){event.preventDefault();if(!event.repeat)undoAutoAdd();return;}
  if(event.key!=='F2')return;
  event.preventDefault();
@@ -2120,6 +2218,7 @@ async function readImage(file){
 }
 $('captureFile').onchange=()=>{readImage($('captureFile').files[0]);$('captureFile').value='';};
 document.addEventListener('paste',event=>{
+ if(document.querySelector('main').dataset.tab==='hunt')return;
  const file=[...event.clipboardData.files].find(f=>f.type.startsWith('image/'));
  if(file){event.preventDefault();readImage(file);}
 });
@@ -2328,6 +2427,360 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||$('reportPop').hidd
 $('repSend').onclick=sendReport;
 </script>
 <script>
+/* ===== 사냥터 도움기: 탭 · 회수/재획 타이머 · 알레리아 탐지기 =====
+   게임에는 손대지 않고 공유된 화면을 보기만 한다. 화면과 아이콘은 이 브라우저 밖으로 나가지 않는다. */
+const HUNT=(()=>{
+ const KEY='libae-hunt',main=document.querySelector('main');
+ const num=(v,lo,hi,d)=>{v=Math.round(+v);return Number.isFinite(v)&&v>=lo&&v<=hi?v:d;};
+ let raw={};try{raw=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+ const st={every:num(raw.every,5,3600,120),v:2,min:raw.v===2||raw.min!==120?num(raw.min,1,1440,30):30,link:raw.link!==false,vol:num(raw.vol,0,100,80),noti:!!raw.noti,
+  c:{end:+raw.c?.end||0,left:raw.c?.left??null,n:+raw.c?.n||0},m:{end:+raw.m?.end||0,left:raw.m?.left??null,done:!!raw.m?.done,soon:!!raw.m?.soon},
+  icon:raw.icon?.img&&raw.icon.w>0&&raw.icon.h>0?raw.icon:null};
+ // 관아 재획이 30분이라 기본값도 30분. 예전 기본값(120분)으로 저장된 것은 한 번만 30분으로 바꿈
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));return true;}catch(e){return false;}};
+
+ /* ---- 탭 ---- */
+ const tabs=[$('tabCalc'),$('tabHunt')];
+ function show(hunt,push){
+  main.dataset.tab=hunt?'hunt':'calc';
+  tabs.forEach((t,i)=>{const on=(i===1)===hunt;t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1;});
+  if(push)history.replaceState(null,'',hunt?'#hunt':location.pathname+location.search);
+ }
+ tabs.forEach((t,i)=>{t.onclick=()=>{show(i===1,true);window.scrollTo(0,0);};
+  t.onkeydown=e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();const o=tabs[1-i];o.focus();o.click();};});
+ window.addEventListener('hashchange',()=>show(location.hash==='#hunt'));
+ show(location.hash==='#hunt');
+
+ /* ---- 소리 ---- */
+ const ctx=()=>beep.ctx||(beep.ctx=new AudioContext());
+ const wake=()=>{try{ctx().resume().then(renderMsg);}catch(e){}};
+ function play(kind){
+  try{
+   const a=ctx();if(a.state==='suspended')a.resume();
+   const t=a.currentTime+.02,v=st.vol/100;if(!v)return;
+   const note=(f,dt,len,type,p,f2)=>{const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t+dt);if(f2)o.frequency.linearRampToValueAtTime(f2,t+dt+len);
+    g.gain.setValueAtTime(.0001,t+dt);g.gain.exponentialRampToValueAtTime(p*v+.0001,t+dt+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dt+len);
+    o.connect(g);g.connect(a.destination);o.start(t+dt);o.stop(t+dt+len+.02);};
+   if(kind==='collect')[0,.45].forEach(d=>{note(1047,d,.14,'triangle',.8);note(1568,d+.13,.25,'triangle',.8);});
+   else if(kind==='soon')[0,.25,.5].forEach(d=>note(988,d,.18,'triangle',.7));
+   else if(kind==='done')[[784,0],[988,.2],[1175,.4],[1568,.6],[1175,.95],[1568,1.15]].forEach(([f,d])=>note(f,d,.34,'triangle',.8));
+   else [0,.42,.84].forEach(d=>note(700,d,.38,'sawtooth',.5,1500));
+  }catch(e){}
+ }
+ const L=s=>window.trUI?window.trUI(s):s;
+ function notify(title,body){try{if(st.noti&&window.Notification&&Notification.permission==='granted')new Notification(L(title),{body:L(body),tag:'libae-hunt'});}catch(e){}}
+
+ /* ---- 타이머 ---- */
+ // 끝나는 시각을 저장하므로 새로고침하거나 신호가 늦어도 시간이 밀리지 않음
+ const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x;};
+ const everyMs=()=>st.every*1000,mainMs=()=>st.min*60000;
+ const left=(t,full)=>t.end?t.end-Date.now():t.left??full;
+ const run=(t,full)=>{t.end=Date.now()+(t.left??full);t.left=null;};
+ const pause=(t,full)=>{if(t.end){t.left=Math.max(0,left(t,full));t.end=0;}};
+ const cGo=on=>{if(on){if(!st.c.end)run(st.c,everyMs());}else pause(st.c,everyMs());};
+ const cReset=()=>{st.c={end:0,left:null,n:0};};
+ function checkTimers(silent){
+  const now=Date.now(),{c,m}=st;let ch=false;
+  if(m.end){
+   if(now>=m.end){const at=m.end;m.end=0;m.left=0;m.done=true;ch=true;
+    if(st.link&&c.end){if(silent&&at<now)c.end=Math.max(c.end,at);cReset();}
+    if(!silent){play('done');notify('재획 시간이 끝났어요','재획비를 다시 쓰거나 사냥을 마무리하세요.');}}
+   else if(!m.soon&&m.end-now<=60000){m.soon=true;ch=true;if(!silent&&mainMs()>60000){play('soon');notify('재획 종료 1분 전이에요','재획비를 준비하세요.');}}
+  }
+  if(c.end&&now>=c.end){c.end+=everyMs()*(Math.floor((now-c.end)/everyMs())+1);ch=true;if(!silent){c.n++;play('collect');}}
+  if(ch)save();
+ }
+ function renderTimers(){
+  const {c,m}=st,cl=left(c,everyMs()),ml=left(m,mainMs());
+  $('hcTime').textContent=fmt(cl);$('hcTime').dataset.s=c.end?'run':c.left!=null?'paused':'idle';
+  $('hcBar').style.width=Math.max(0,Math.min(100,cl/everyMs()*100))+'%';
+  $('hcGo').textContent=c.end?'일시정지':c.left!=null?'이어서 시작':'시작';$('hcNow').disabled=!c.end;
+  $('hcInfo').textContent=c.end||c.left!=null?'회수 알림 '+c.n+'번 울림 · 0이 되면 자동으로 다시 시작해요':'0이 되면 알리고 자동으로 다시 시작해요';
+  $('hmTime').textContent=fmt(ml);$('hmTime').dataset.s=m.done?'done':m.end?'run':m.left!=null?'paused':'idle';
+  $('hmBar').style.width=Math.max(0,Math.min(100,ml/mainMs()*100))+'%';
+  $('hmGo').textContent=m.end?'일시정지':m.done?'다시 시작':m.left!=null?'이어서 시작':'시작';
+  $('hmInfo').textContent=m.done?'재획 시간이 끝났어요':m.end?new Date(m.end).toLocaleTimeString(window.UI_LANG==='en'?'en-US':'ko-KR',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})+'에 끝나요':'끝나기 1분 전과 끝났을 때 알려요';
+  renderMini();
+ }
+ function renderSet(){
+  if(document.activeElement!==$('hcEvery'))$('hcEvery').value=st.every;
+  if(document.activeElement!==$('hmMin'))$('hmMin').value=st.min;
+  $('hmLink').checked=st.link;$('hsVol').value=st.vol;$('hsVolText').textContent=st.vol+'%';$('hsNoti').checked=st.noti;
+  for(const b of document.querySelectorAll('#hcPresets button'))b.classList.toggle('active',+b.dataset.v===st.every);
+  for(const b of document.querySelectorAll('#hmPresets button'))b.classList.toggle('active',+b.dataset.v===st.min);
+ }
+ function renderMsg(){
+  const need=(st.c.end||st.m.end||watching)&&beep.ctx?.state!=='running';
+  $('hsMsg').textContent=need?'소리가 아직 꺼져 있어요. 이 페이지를 한 번 클릭하면 켜져요.':st.noti&&window.Notification?.permission==='denied'?'브라우저에서 이 사이트의 알림이 차단돼 있어요. 주소창 왼쪽 아이콘에서 허용해 주세요.':'';
+ }
+ const done=()=>{save();renderTimers();renderSet();clock();renderMsg();};
+ const setEvery=v=>{const n=num(v,5,3600,st.every);if(n!==st.every){st.every=n;if(st.c.end)st.c.end=Date.now()+everyMs();else st.c.left=null;}done();};
+ // 재획 시간을 바꾸면 이미 지난 시간은 그대로 두고 남은 시간만 맞춤
+ const setMin=v=>{const n=num(v,1,1440,st.min);if(n!==st.min){const d=(n-st.min)*60000;st.min=n;const m=st.m;if(m.end){m.end+=d;m.soon=false;}else if(m.done||m.left==null){m.left=null;m.done=m.soon=false;}else{m.left=Math.max(0,m.left+d);m.soon=false;}checkTimers(false);}done();};
+ $('hcGo').onclick=()=>{wake();cGo(!st.c.end);done();};
+ $('hcNow').onclick=()=>{if(st.c.end)st.c.end=Date.now()+everyMs();done();};
+ $('hcReset').onclick=()=>{cReset();done();};
+ $('hmGo').onclick=()=>{wake();const m=st.m;
+  if(m.end){pause(m,mainMs());if(st.link)cGo(false);}
+  else{if(m.done){m.left=null;m.done=m.soon=false;}run(m,mainMs());if(st.link)cGo(true);}
+  done();};
+ $('hmReset').onclick=()=>{st.m={end:0,left:null,done:false,soon:false};if(st.link)cReset();done();};
+ for(const [box,vals,unit,set] of [['hcPresets',[60,90,120,180],'초',setEvery],['hmPresets',[30,60,120],'분',setMin]])
+  for(const v of vals){const b=el('button',unit==='분'&&v===30?'관아 30분':v+unit);b.type='button';b.dataset.v=v;b.onclick=()=>set(v);$(box).append(b);}
+ $('hcEvery').onchange=e=>{setEvery(e.target.value);e.target.value=st.every;};
+ $('hmMin').onchange=e=>{setMin(e.target.value);e.target.value=st.min;};
+ $('hmLink').onchange=e=>{st.link=e.target.checked;save();};
+ $('hsVol').oninput=e=>{st.vol=+e.target.value;save();renderSet();};
+ $('hsNoti').onchange=async e=>{st.noti=e.target.checked;if(st.noti&&window.Notification&&Notification.permission==='default')try{await Notification.requestPermission();}catch(x){}save();renderMsg();};
+ for(const b of document.querySelectorAll('[data-play]'))b.onclick=()=>play(b.dataset.play);
+ document.addEventListener('pointerdown',()=>{if((st.c.end||st.m.end||watching)&&beep.ctx?.state!=='running')wake();},true);
+
+ /* ---- 알레리아 탐지기 ----
+    기준은 사용자가 자기 화면에서 직접 고른 아이콘. 아이콘을 작은 칸으로 나눠 칸마다 비교하고
+    제일 안 맞는 칸들은 버리므로, 어두워지거나 숫자·커서가 일부를 가려도 같은 아이콘으로 본다. */
+ const HIT=.56,KEEP=.5,CELL=6; // 실제 화면 시험에서 없을 때 최고 .42, 있을 때 최저 .56. HIT: 새로 찾을 때, KEEP: 보이던 자리에서
+ let tpl=null,watching=false,state='idle',pos=null,score=0,miss=0,seen=0,hold=0,prev=null,still=0,tickN=0,siren=0,shareErr=false,frameNote='';
+ function makeTpl(img,w,h){
+  // 가장자리 1px은 드래그가 살짝 어긋났을 때 배경이 섞이므로 뺌
+  const nx=Math.max(3,Math.round((w-2)/CELL)),ny=Math.max(3,Math.round((h-2)/CELL)),cells=[];
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+   const x0=1+Math.floor(i*(w-2)/nx),x1=1+Math.floor((i+1)*(w-2)/nx),y0=1+Math.floor(j*(h-2)/ny),y1=1+Math.floor((j+1)*(h-2)/ny);
+   const p=[];for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const k=(y*w+x)*4;p.push(x,y,img[k],img[k+1],img[k+2]);}
+   const n=p.length/5,mean=[0,0,0];let ss=0;for(let k=0;k<p.length;k+=5)for(let c=0;c<3;c++){mean[c]+=p[k+2+c]/n;ss+=p[k+2+c]**2;}
+   let vr=0;for(let k=0;k<p.length;k+=5)for(let c=0;c<3;c++)vr+=(p[k+2+c]-mean[c])**2;
+   cells.push({p:Int16Array.from(p),n,ss,sd:Math.sqrt(vr/(3*n))});
+  }
+  // 빠른 거르기: 칸마다 한 점씩
+  const q=[];for(const c of cells){const k=Math.floor(c.n/2)*5;q.push(c.p[k],c.p[k+1],c.p[k+2],c.p[k+3],c.p[k+4]);}
+  // 색이 뚜렷한 칸부터 보면 엉뚱한 자리를 더 빨리 거름
+  const o=cells.map((c,i)=>i).sort((a,b)=>cells[b].sd-cells[a].sd),qs=o.flatMap(i=>q.slice(i*5,i*5+5));
+  return {w,h,cells,q:Int16Array.from(qs)};
+ }
+ const buf=new Float32Array(400);
+ function match(D,W,px,py,t){
+  const cs=t.cells;
+  for(let i=0;i<cs.length;i++){
+   const {p,n,ss,sd}=cs[i];let ab=0,bb=0;
+   for(let k=0;k<p.length;k+=5){const j=((py+p[k+1])*W+px+p[k])*4;const r=D[j],g=D[j+1],b=D[j+2];ab+=p[k+2]*r+p[k+3]*g+p[k+4]*b;bb+=r*r+g*g+b*b;}
+   const g=Math.max(.4,Math.min(1.3,ab/(ss+1))),e=Math.sqrt(Math.max(0,bb-2*g*ab+g*g*ss)/(3*n));
+   buf[i]=Math.max(0,1-e/(sd*g*.9+20));
+  }
+  const a=buf.subarray(0,cs.length).sort(),cut=Math.floor(cs.length*.25);let s=0;for(let i=cut;i<a.length;i++)s+=a[i];return s/(a.length-cut);
+ }
+ // 표본 점의 절반도 비슷하지 않으면 자세히 볼 필요 없음
+ function quick(D,W,px,py,q){
+  let bad=0;const lim=q.length/5*.44;
+  for(let k=0;k<q.length;k+=5){const j=((py+q[k+1])*W+px+q[k])*4,r=D[j],g=D[j+1],b=D[j+2],s=q[k+2]+q[k+3]+q[k+4]+30,f=Math.max(.4,Math.min(1.3,(r+g+b+30)/s));
+   if(Math.abs(r-q[k+2]*f)+Math.abs(g-q[k+3]*f)+Math.abs(b-q[k+4]*f)>66&&(++bad>lim||(bad>=6&&k<=35)))return false;}
+  return true;
+ }
+ function locate(D,W,H,t,near,full){
+  let best={v:0,x:0,y:0};const tryAt=(x,y)=>{if(x<0||y<0||x>W-t.w||y>H-t.h)return;const v=match(D,W,x,y,t);if(v>best.v)best={v,x,y};};
+  if(near){for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)tryAt(near.x+dx,near.y+dy);if(best.v>=KEEP)return best;}
+  if(full)for(let y=0;y<=H-t.h;y++)for(let x=0;x<=W-t.w;x++)if(quick(D,W,x,y,t.q))tryAt(x,y);
+  return best;
+ }
+ const frame=()=>{const s=api.testFrame||captureVideo;const W=s?.videoWidth||s?.width||0,H=s?.videoHeight||s?.height||0;return W&&H?{s,W,H}:null;};
+ const sigC=el('canvas'),regC=el('canvas');sigC.width=32;sigC.height=18;
+ function signature(f){const x=sigC.getContext('2d',{willReadFrequently:true});x.drawImage(f.s,0,0,32,18);const d=x.getImageData(0,0,32,18).data,g=new Float32Array(576);let m=0;for(let i=0;i<576;i++){g[i]=(d[i*4]+d[i*4+1]+d[i*4+2])/3;m+=g[i]/576;}return {g,m};}
+ // 버프는 줄이 바뀌거나 옆으로 밀리므로, 처음 고른 자리 주변을 넉넉히 찾음
+ function area(f){const i=st.icon,x=Math.max(0,Math.floor(Math.min(i.x-24*i.w,f.W-26*i.w))),y=Math.max(0,Math.floor(i.y-4*i.h));return {x,y,w:Math.min(f.W,Math.ceil(i.x+25*i.w))-x,h:Math.min(f.H,Math.ceil(i.y+5*i.h))-y};}
+ function detect(){
+  if(!watching||!tpl)return;
+  const f=frame();if(!f)return;
+  tickN++;frameNote='';
+  const sig=signature(f);let d=0;if(prev)for(let i=0;i<576;i++)d+=Math.abs(sig.g[i]-prev.g[i])/576;
+  still=prev&&d<.01?still+1:0;prev=sig;
+  if(d>22)hold=5;
+  if(sig.m<14){hold=3;frameNote='dark';renderAl();return;}
+  if(state!=='on'&&!pos&&tickN%3!==1){renderAl();return;} // 찾는 중에는 3초에 한 번만 전체 탐색
+  const a=area(f);if(a.w<tpl.w||a.h<tpl.h)return;
+  regC.width=a.w;regC.height=a.h;const x=regC.getContext('2d',{willReadFrequently:true});x.drawImage(f.s,a.x,a.y,a.w,a.h,0,0,a.w,a.h);
+  const D=x.getImageData(0,0,a.w,a.h).data;
+  const r=locate(D,a.w,a.h,tpl,pos,true);
+  const ok=r.v>=(pos&&Math.abs(r.x-pos.x)<3&&Math.abs(r.y-pos.y)<3?KEEP:HIT);
+  score=r.v;const holding=hold>0;if(hold)hold--;
+  if(ok){
+   pos={x:r.x,y:r.y};miss=0;seen++;
+   $('alThumb').width=tpl.w;$('alThumb').height=tpl.h;$('alThumb').getContext('2d').drawImage(regC,r.x,r.y,tpl.w,tpl.h,0,0,tpl.w,tpl.h);
+   if(state!=='on'&&seen>=2){state='on';silence();}
+  }else{
+   seen=0;
+   // 맵 이동 직후에는 기다려 주되, 스킬 번쩍임이 계속돼도 12초를 넘기면 알림
+   if(state==='on'){miss++;if((!holding&&miss>=3)||miss>=12){state='gone';pos=null;raise();}}else pos=null;
+  }
+  renderAl();
+ }
+ function raise(){
+  $('huntAlarm').hidden=false;siren=1;play('siren');notify('알레리아의 영약이 사라졌어요!','죽음 방지가 쓰였거나 시간이 끝났을 수 있어요.');
+ }
+ function silence(){siren=0;$('huntAlarm').hidden=true;renderMini();}
+ $('huntAck').onclick=()=>{silence();renderAl();};
+ const resetSeen=()=>{state='look';pos=null;score=miss=seen=hold=still=0;prev=null;};
+ function start(){if(watching||!tpl||!frame())return;resetSeen();watching=true;renderAl();clock();renderMsg();}
+ function stop(){watching=false;state='idle';silence();renderAl();clock();renderMsg();}
+ function renderAl(){
+  const f=!!frame(),s=$('alState'),i=$('alInfo');
+  $('alShare').textContent=f?'공유 중지':'게임 창 공유';$('alShare').classList.toggle('primary',!f);
+  $('alPickBtn').disabled=!f;$('alPickBtn').textContent=tpl?'아이콘 다시 지정':'알레리아 아이콘 지정';$('alPickBtn').classList.toggle('primary',f&&!tpl);
+  $('alGo').disabled=!f||!tpl;$('alGo').textContent=watching?'감시 중지':'감시 시작';$('alGo').classList.toggle('primary',f&&!!tpl&&!watching);
+  s.dataset.s=watching?state:'idle';
+  const set=(a,b)=>{s.textContent=a;i.textContent=b;};
+  if(!f)set(shareErr?'화면 공유가 시작되지 않았어요':'게임 창을 공유해 주세요',tpl?'공유하면 저장된 아이콘으로 바로 감시를 시작해요.':'공유한 뒤 알레리아 아이콘을 한 번만 지정하면 돼요.');
+  else if(!tpl)set('알레리아 아이콘을 지정해 주세요','영약을 먹어서 버프 아이콘이 보일 때 지정해 주세요.');
+  else if(!watching)set('감시를 멈췄어요','감시 시작을 누르면 다시 확인해요.');
+  else if(frameNote==='dark')set('화면이 어두워요','맵을 이동하는 동안에는 판정을 쉬어요.');
+  else if(still>=20)set('게임 화면이 멈춰 있어요','게임 창을 최소화했다면 다시 열어 주세요. 최소화하면 확인할 수 없어요.');
+  else if(state==='on')set(miss?'알레리아 확인 중…':'알레리아 켜져 있음','일치도 '+Math.round(score*100)+'%');
+  else if(state==='gone')set('알레리아 사라짐',siren?'경고를 끄거나 알레리아를 다시 먹을 때까지 계속 알려요.':'경고를 껐어요. 다시 먹으면 자동으로 감시를 이어가요.');
+  else set('알레리아를 찾는 중','버프가 켜져 있는데도 못 찾으면 아이콘을 다시 지정해 주세요. 일치도 '+Math.round(score*100)+'%');
+  renderMini();
+ }
+ $('alShare').onclick=()=>{wake();if(captureStream)$('endShare').click();else{shareErr=false;$('startShare').click();}};
+ $('alGo').onclick=()=>{wake();watching?stop():start();};
+
+ /* 아이콘 고르기 */
+ const pc=$('alPickCanvas'),shotC=el('canvas');let view=null,wide=false,from=null,sel=null;
+ const Z=()=>wide?1:2;
+ function drawPick(){
+  const W=shotC.width,H=shotC.height;view=wide?{x:0,y:0,w:W,h:H}:{x:Math.floor(W*.6),y:0,w:W-Math.floor(W*.6),h:Math.max(120,Math.floor(H*.3))};
+  view.h=Math.min(view.h,H);pc.width=view.w;pc.height=view.h;pc.style.width=view.w*Z()+'px';pc.getContext('2d').drawImage(shotC,view.x,view.y,view.w,view.h,0,0,view.w,view.h);
+  $('alWide').textContent=wide?'오른쪽 위만 크게 보기':'전체 화면에서 고르기';setSel(null);
+  $('alPickBox').scrollLeft=wide?0:1e5;
+ }
+ function setSel(r){sel=r;const ok=r&&r.w>=14&&r.h>=14&&r.w<=140&&r.h<=140;$('alSave').disabled=!ok;$('alPickSel').hidden=!r;
+  if(r)Object.assign($('alPickSel').style,{left:r.x*Z()+'px',top:r.y*Z()+'px',width:r.w*Z()+'px',height:r.h*Z()+'px'});
+  $('alPickMsg').textContent=r&&!ok&&!from?'아이콘 하나만 테두리까지 감싸 주세요.':'';}
+ function grab(){const f=frame();if(!f)return false;shotC.width=f.W;shotC.height=f.H;shotC.getContext('2d',{willReadFrequently:true}).drawImage(f.s,0,0,f.W,f.H);drawPick();return true;}
+ const at=e=>{const r=pc.getBoundingClientRect();return {x:Math.max(0,Math.min(pc.width,Math.round((e.clientX-r.left)/Z()))),y:Math.max(0,Math.min(pc.height,Math.round((e.clientY-r.top)/Z())))};};
+ pc.onpointerdown=e=>{from=at(e);pc.setPointerCapture(e.pointerId);setSel(null);};
+ pc.onpointermove=e=>{if(!from)return;const p=at(e);setSel({x:Math.min(p.x,from.x),y:Math.min(p.y,from.y),w:Math.abs(p.x-from.x),h:Math.abs(p.y-from.y)});};
+ pc.onpointerup=pc.onpointercancel=()=>{from=null;setSel(sel);};
+ $('alPickBtn').onclick=()=>{wide=false;$('alPick').hidden=!grab();$('alPick').scrollIntoView({block:'nearest'});};
+ $('alShot').onclick=grab;$('alWide').onclick=()=>{wide=!wide;drawPick();};$('alCancel').onclick=()=>{$('alPick').hidden=true;};
+ function register(r){
+  const c=el('canvas');c.width=r.w;c.height=r.h;const x=c.getContext('2d');x.drawImage(shotC,r.x,r.y,r.w,r.h,0,0,r.w,r.h);
+  st.icon={img:c.toDataURL('image/png'),x:r.x,y:r.y,w:r.w,h:r.h};tpl=makeTpl(x.getImageData(0,0,r.w,r.h).data,r.w,r.h);thumb(c);
+  const ok=save();stop();start();return ok;
+ }
+ $('alSave').onclick=()=>{wake();const ok=register({x:view.x+sel.x,y:view.y+sel.y,w:sel.w,h:sel.h});$('alPick').hidden=!!ok;if(!ok)$('alPickMsg').textContent='브라우저에 저장하지 못했어요. 지금은 감시되지만 새로고침하면 다시 지정해야 해요.';};
+ function thumb(src){const t=$('alThumb');t.width=src.width;t.height=src.height;t.getContext('2d').drawImage(src,0,0);}
+ if(st.icon){const im=new Image();im.onload=()=>{const c=el('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);tpl=makeTpl(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);thumb(c);start();renderAl();};im.onerror=()=>{st.icon=null;save();renderAl();};im.src=st.icon.img;}
+
+ /* ---- 사냥 기록: 직접 적은 값으로 시간당 수익을 계산해 이 브라우저에만 저장 ---- */
+ const LOGKEY='libae-hunt-log',EN=()=>window.UI_LANG==='en';
+ let logs=[],draft={};
+ try{const v=JSON.parse(localStorage.getItem(LOGKEY)||'{}');if(Array.isArray(v.logs))logs=v.logs.filter(l=>l&&l.t>0&&l.min>0&&Number.isFinite(l.meso));if(v.draft&&typeof v.draft==='object')draft=v.draft;}catch(e){}
+ const saveLog=()=>{try{localStorage.setItem(LOGKEY,JSON.stringify({logs,draft}));return true;}catch(e){return false;}};
+ // "12억 3400만", "1,234,567", "1.5b", "300m" 모두 읽음. 못 읽으면 null
+ function parseMeso(s){
+  s=String(s).replace(/[,\s]/g,'').replace(/메소$/,'').toLowerCase();if(!s)return null;
+  if(/^\d+(\.\d+)?[kmb]?$/.test(s)){const u={k:1e3,m:1e6,b:1e9}[s.slice(-1)];return Math.round(parseFloat(s)*(u||1));}
+  const m=s.match(/^(?:(\d+(?:\.\d+)?)조)?(?:(\d+(?:\.\d+)?)억)?(?:(\d+(?:\.\d+)?)만)?(\d+)?$/);
+  return m?Math.round((+m[1]||0)*1e12+(+m[2]||0)*1e8+(+m[3]||0)*1e4+(+m[4]||0)):null;
+ }
+ function fmtMeso(n){
+  n=Math.round(n);if(EN())return n>=1e9?(n/1e9).toFixed(2)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':n.toLocaleString('en-US');
+  if(n<1e4)return n.toLocaleString('ko-KR');const man=Math.round(n/1e4),jo=Math.floor(man/1e8),eok=Math.floor(man/1e4)%1e4,m=man%1e4;
+  return [jo&&jo+'조',eok&&eok+'억',m&&m.toLocaleString('ko-KR')+'만'].filter(Boolean).join(' ');
+ }
+ const F={m0:'hlM0',m1:'hlM1',e0:'hlE0',e1:'hlE1',min:'hlMin',memo:'hlMemo'};
+ const spent=()=>Math.round((mainMs()-Math.max(0,left(st.m,mainMs())))/60000);
+ function readLog(){
+  const v=k=>$(F[k]).value.trim(),err=(k,m)=>({err:m,k});
+  const m0=parseMeso(v('m0')),m1=parseMeso(v('m1'));
+  if(m0==null)return err('m0','시작 메소를 숫자로 적어 주세요. 예: 12억 3400만');
+  if(m1==null)return err('m1','끝 메소를 숫자로 적어 주세요. 예: 15억 200만');
+  if(m1<m0)return err('m1','끝 메소가 시작 메소보다 적어요. 사냥 중에 쓴 메소는 끝 메소에 더해 주세요.');
+  const min=v('min')?+v('min'):spent();
+  if(!(min>=1&&min<=1440))return err('min','사냥한 시간을 1~1440분으로 적어 주세요.');
+  let exp=null;
+  if(v('e0')||v('e1')){const a=v('e0')===''?NaN:+v('e0'),b=v('e1')===''?NaN:+v('e1');
+   if(!(a>=0&&a<=100))return err('e0','경험치는 시작과 끝을 모두 0~100 사이로 적어 주세요.');
+   if(!(b>=0&&b<=100))return err('e1','경험치는 시작과 끝을 모두 0~100 사이로 적어 주세요.');
+   exp=b>=a?b-a:b+100-a;} // 끝이 더 작으면 레벨이 한 번 오른 것으로 계산
+  return {t:Date.now(),min:Math.round(min),meso:m1-m0,exp,memo:v('memo').slice(0,40),end:m1,e1:v('e1')};
+ }
+ const pct=n=>(Math.round(n*1000)/1000)+'%';
+ function renderLog(){
+  const body=$('hlRows');body.replaceChildren(...logs.map(l=>{
+   const tr=el('tr'),h=l.min/60,d=new Date(l.t);
+   const cells=[d.toLocaleString(EN()?'en-US':'ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),l.min+'분',fmtMeso(l.meso),fmtMeso(l.meso/h),l.exp==null?'–':pct(l.exp),l.exp==null?'–':pct(l.exp/h)];
+   cells.forEach(c=>tr.append(el('td',c)));const m=el('td',l.memo||'');m.dataset.noi18n='';
+   const x=el('td'),b=el('button','삭제');b.type='button';b.onclick=()=>{if(!confirm('이 기록을 지울까요?'))return;logs=logs.filter(v=>v!==l);saveLog();renderLog();};x.append(b);tr.append(m,x);return tr;}));
+  $('hlTable').hidden=!logs.length;
+  const day=new Date();day.setHours(0,0,0,0);
+  const sum=since=>{const a=logs.filter(l=>l.t>=since),min=a.reduce((s,l)=>s+l.min,0),me=a.reduce((s,l)=>s+l.meso,0);return min?fmtMeso(me)+' ('+(EN()?fmtMeso(me/min*60)+'/hour, '+min+' min':'시간당 '+fmtMeso(me/min*60)+', '+min+'분')+')':'–';};
+  const wk=new Date(day);wk.setDate(wk.getDate()-6);
+  $('hlToday').textContent=sum(+day);$('hlWeek').textContent=sum(+wk);$('hlSum').hidden=!logs.length;
+  $('hlEmpty').hidden=!!logs.length;
+ }
+ for(const [k,id] of Object.entries(F)){$(id).value=draft[k]??'';$(id).oninput=()=>{draft[k]=$(id).value;saveLog();$(id).removeAttribute('aria-invalid');$('hlMsg').textContent='';};}
+ $('hlForm').onsubmit=e=>{
+  e.preventDefault();const l=readLog();
+  if(l.err){$('hlMsg').textContent=l.err;$(F[l.k]).setAttribute('aria-invalid','true');$(F[l.k]).focus();return;}
+  const {end,e1,...rec}=l;logs.unshift(rec);logs=logs.slice(0,500);
+  // 다음 사냥은 이번 끝 값에서 이어지므로 시작 칸에 옮겨 둠
+  draft={m0:fmtMeso(end)===''?'':end.toLocaleString('en-US'),e0:e1,memo:rec.memo};for(const [k,id] of Object.entries(F))$(id).value=draft[k]??'';
+  $('hlMsg').textContent=saveLog()?'저장했어요. 끝 값은 다음 사냥의 시작 값으로 옮겨 뒀어요.':'브라우저에 저장하지 못했어요. 새로고침하면 이 기록이 사라져요.';renderLog();
+ };
+
+ /* ---- 미니 창: 항상 위에 뜨는 작은 창 (크롬·엣지 기본 기능, 설치 없음) ---- */
+ let mini=null;
+ const MINI_CSS='*{box-sizing:border-box}body{margin:0;padding:12px 14px;background:#fffdf8;color:#23201b;font:14px/1.4 "Malgun Gothic",system-ui,sans-serif;word-break:keep-all}'
+  +'.t{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.t span{font-size:12px;color:#746d61}.t b{display:block;font-size:30px;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}'
+  +'b[data-s=paused],b[data-s=idle]{color:#746d61}b[data-s=done]{color:#b4322a}'
+  +'#a{margin:8px 0;font-weight:700}#a[data-s=on]{color:#1f7a45}#a[data-s=gone]{color:#b4322a}'
+  +'.r{display:flex;gap:6px;flex-wrap:wrap}button{font:inherit;font-weight:600;color:#23201b;background:#fff;border:1px solid #d4ccbb;border-radius:7px;padding:5px 10px;cursor:pointer}button:disabled{color:#a9a194;cursor:default}button:focus-visible{outline:2px solid #d9631c;outline-offset:2px}[hidden]{display:none!important}'
+  +'body.alarm{background:#b4322a;color:#fff}body.alarm :is(.t span,.t b,#a){color:#fff}';
+ function renderMini(){
+  if(!mini)return;const q=i=>mini.document.getElementById(i),put=(i,v)=>{const e=q(i);if(e.textContent!==v)e.textContent=v;};
+  for(const [i,s] of [['c','hcTime'],['m','hmTime']]){put(i,$(s).textContent);q(i).dataset.s=$(s).dataset.s;}
+  put('a',L($('alState').textContent));q('a').dataset.s=$('alState').dataset.s;
+  put('go',L($('hmGo').textContent));q('now').disabled=$('hcNow').disabled;q('ack').hidden=!siren;q('go').hidden=!!siren;
+  mini.document.body.classList.toggle('alarm',!!siren);
+ }
+ async function openMini(){
+  wake();
+  if(mini){mini.close();return;}
+  try{
+   const w=await documentPictureInPicture.requestWindow({width:290,height:165}),d=w.document;
+   d.documentElement.lang=window.UI_LANG==='en'?'en':'ko';d.title=L('사냥터 도움기');
+   const css=d.createElement('style');css.textContent=MINI_CSS;d.head.append(css);
+   const mk=(tag,id,txt,to)=>{const e=d.createElement(tag);if(id)e.id=id;if(txt)e.textContent=L(txt);if(tag==='button')e.type='button';to.append(e);return e;};
+   const t=mk('div','','',d.body);t.className='t';
+   for(const [id,name] of [['c','회수'],['m','재획']]){const x=mk('div','','',t);mk('span','',name,x);mk('b',id,'',x);}
+   mk('div','a','',d.body).setAttribute('role','status');
+   const r=mk('div','','',d.body);r.className='r';
+   mk('button','ack','경고 끄기',r).onclick=()=>$('huntAck').click();
+   mk('button','now','지금 회수했어요',r).onclick=()=>$('hcNow').click();
+   mk('button','go','시작',r).onclick=()=>$('hmGo').click();
+   mini=w;$('miniBtn').textContent='미니 창 닫기';
+   w.addEventListener('pagehide',()=>{mini=null;$('miniBtn').textContent='미니 창 띄우기';});
+   renderMini();
+  }catch(e){$('miniMsg').textContent='미니 창을 띄우지 못했어요. 버튼을 다시 눌러 주세요.';}
+ }
+ if('documentPictureInPicture' in window)$('miniBtn').onclick=openMini;
+ else{$('miniBtn').disabled=true;$('miniMsg').textContent='이 브라우저는 미니 창을 지원하지 않아요. 최신 크롬이나 엣지에서 열어 주세요.';}
+
+ /* ---- 시계: 작업 스레드에서 재서 다른 창을 보고 있어도 느려지지 않음. 쓸 때만 켬 ---- */
+ let ticker=null,n=0;
+ function tick(){checkTimers(false);renderTimers();if(n++%4===0){detect();if(siren&&siren++%2===0)play('siren');}}
+ function clock(){
+  const need=!!(st.c.end||st.m.end||watching);if(need===!!ticker)return;
+  if(!need){ticker.stop();ticker=null;return;}
+  try{const url=URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),250)'],{type:'text/javascript'})),w=new Worker(url);URL.revokeObjectURL(url);w.onmessage=tick;ticker={stop:()=>w.terminate()};}
+  catch(e){const id=setInterval(tick,250);ticker={stop:()=>clearInterval(id)};}
+ }
+ const api={testFrame:null,st,play,register,grab,detect,makeTpl,match,quick,locate,checkTimers,start,stop,parseMeso,fmtMeso,
+  get mini(){return mini;},
+  get info(){return {state,score,miss,pos,watching,siren};},
+  onShare(on,failed){shareErr=!!failed;if(on)start();else{if(watching)stop();$('alPick').hidden=true;}renderAl();}};
+ checkTimers(true);renderAl();renderLog();done();
+ return api;
+})();
+</script>
+<script>
 /* ===== 영어 화면 (English UI) =====
    계산·스캔 코드는 그대로 두고, 화면에 보이는 글자만 영어로 바꿔 보여 준다.
    - 언어: ?lang=en / ?lang=ko → 저장됨. 저장된 값이 없으면 브라우저 언어가 한국어일 때만 한국어.
@@ -2341,7 +2794,7 @@ try{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='k
 if(lang!=='en'&&lang!=='ko')lang=(navigator.languages||[navigator.language||'']).some(l=>/^ko/i.test(l))?'ko':'en';
 window.UI_LANG=lang;
 
-/* 언어 버튼 (데이터 관리 위) */
+/* 언어 버튼 (탭 줄 오른쪽) */
 const sw=document.createElement('div');sw.className='lang-switch';sw.setAttribute('role','group');sw.setAttribute('aria-label','Language');sw.dataset.noi18n='';
 for(const [v,t] of [['ko','한국어'],['en','English']]){
  const b=document.createElement('button');b.type='button';b.textContent=t;b.lang=v;b.setAttribute('aria-pressed',String(v===lang));
@@ -2354,7 +2807,7 @@ for(const [v,t] of [['ko','한국어'],['en','English']]){
  };
  sw.append(b);
 }
-document.querySelector('.hero-side')?.prepend(sw);
+document.querySelector('.tabs')?.append(sw);
 if(lang!=='en')return;
 
 document.documentElement.lang='en';
@@ -2367,6 +2820,35 @@ const shortSeq=s=>[...s].map(c=>SHORT[c]||c).join('+');
 
 /* 통째 문장 */
 const EX={
+'사냥 기록':'Hunting log','시작 메소':'Start meso','끝 메소':'End meso','시작 경험치 % (선택)':'Start EXP % (optional)','끝 경험치 % (선택)':'End EXP % (optional)','사냥한 시간(분)':'Minutes hunted','메모 (선택)':'Note (optional)','기록 저장':'Save entry',
+'12억 3400만':'1.23b','15억 200만':'1.5b','비우면 재획 타이머 시간':'Blank = farming timer','사냥터 이름 등':'Map name, etc.',
+'기록을 저장하면 시간당 메소와 경험치를 계산해서 여기에 모아요. 기록은 이 브라우저에만 저장돼요.':'Saved entries appear here with meso and EXP per hour. They are stored only in this browser.',
+'오늘':'Today','최근 7일':'Last 7 days','저장한 때':'Saved','시간':'Time','메소':'Meso','시간당 메소':'Meso/hour','경험치':'EXP','시간당 경험치':'EXP/hour','메모':'Note','이 기록을 지울까요?':'Delete this entry?',
+'시작 메소를 숫자로 적어 주세요. 예: 12억 3400만':'Enter the start meso as a number, e.g. 1.23b','끝 메소를 숫자로 적어 주세요. 예: 15억 200만':'Enter the end meso as a number, e.g. 1.5b','끝 메소가 시작 메소보다 적어요. 사냥 중에 쓴 메소는 끝 메소에 더해 주세요.':'End meso is lower than start meso. Add back anything you spent while hunting.',
+'사냥한 시간을 1~1440분으로 적어 주세요.':'Enter the minutes hunted (1–1440).','경험치는 시작과 끝을 모두 0~100 사이로 적어 주세요.':'Enter both start and end EXP between 0 and 100.','저장했어요. 끝 값은 다음 사냥의 시작 값으로 옮겨 뒀어요.':'Saved. The end values were moved to the start of your next session.','브라우저에 저장하지 못했어요. 새로고침하면 이 기록이 사라져요.':'Couldn’t save in this browser. This entry will be lost after a reload.',
+'메뉴':'Menu','장비 계산기':'Gear Calculator','사냥터 도움기':'Hunting Helper',
+'알레리아의 영약이 꺼지면 알려주고, 재획과 회수 시간을 재고, 수익을 기록해요.':'Warns you when Aleria’s Elixir drops off, times farming and pickups, and logs your earnings.',
+'회수 타이머':'Loot pickup timer','재획 타이머':'Farming timer','알레리아 탐지기':'Aleria’s Elixir watcher','알림 설정':'Alert settings',
+'시작':'Start','일시정지':'Pause','이어서 시작':'Resume','다시 시작':'Restart','초기화':'Reset','지금 회수했어요':'Picked up now',
+'회수 간격':'Pickup every','재획 시간':'Session length','초마다':'sec','분 동안':'min','회수 타이머도 함께 시작하고 멈추기':'Start and stop the pickup timer together',
+'0이 되면 알리고 자동으로 다시 시작해요':'Alerts at 0, then restarts by itself','0이 되면 자동으로 다시 시작해요':'restarts by itself at 0','관아 30분':'Quanah 30 min','재획 시간이 끝났어요':'Farming session is over','끝나기 1분 전과 끝났을 때 알려요':'Alerts 1 minute before the end and at the end',
+'재획비를 다시 쓰거나 사냥을 마무리하세요.':'Use another potion or wrap up.','재획 종료 1분 전이에요':'1 minute of farming left','재획비를 준비하세요.':'Get your next potion ready.',
+'알레리아 아이콘 지정':'Set Aleria icon','아이콘 다시 지정':'Set icon again','감시 시작':'Start watching','감시 중지':'Stop watching',
+'알레리아의 영약 아이콘을 테두리까지 드래그해서 감싸 주세요.':'Drag a box around the Aleria’s Elixir icon, including its border.','한 번 지정하면 저장돼요.':'You only need to do this once.',
+'게임 화면. 알레리아 아이콘을 드래그해서 선택':'Game screen. Drag to select the Aleria icon',
+'이 아이콘으로 저장':'Save this icon','화면 다시 찍기':'Retake screen','전체 화면에서 고르기':'Pick from full screen','오른쪽 위만 크게 보기':'Zoom to top right','아이콘 하나만 테두리까지 감싸 주세요.':'Select just one icon, including its border.',
+'브라우저에 저장하지 못했어요. 지금은 감시되지만 새로고침하면 다시 지정해야 해요.':'Couldn’t save in this browser. Watching works for now, but you’ll need to set the icon again after a reload.',
+'사냥 알림 볼륨':'Alert volume','회수 소리':'Pickup sound','1분 전 소리':'1-minute sound','재획 종료 소리':'Session-end sound','알레리아 경고음':'Aleria alarm','윈도우 알림도 띄우기':'Also show Windows notifications',
+'소리가 아직 꺼져 있어요. 이 페이지를 한 번 클릭하면 켜져요.':'Sound is still off. Click anywhere on this page to turn it on.',
+'브라우저에서 이 사이트의 알림이 차단돼 있어요. 주소창 왼쪽 아이콘에서 허용해 주세요.':'Notifications are blocked for this site. Allow them from the icon left of the address bar.',
+'알레리아의 영약이 사라졌어요!':'Aleria’s Elixir is gone!','죽음 방지가 쓰였거나 시간이 끝났을 수 있어요.':'It may have saved you from death or run out.','경고 끄기':'Dismiss alarm',
+'화면 공유가 시작되지 않았어요':'Screen sharing didn’t start','게임 창을 공유해 주세요':'Share your game window','공유하면 저장된 아이콘으로 바로 감시를 시작해요.':'Watching starts right away with your saved icon.','공유한 뒤 알레리아 아이콘을 한 번만 지정하면 돼요.':'After sharing, set the Aleria icon once.',
+'알레리아 아이콘을 지정해 주세요':'Set the Aleria icon','영약을 먹어서 버프 아이콘이 보일 때 지정해 주세요.':'Do this while the elixir’s buff icon is showing.',
+'감시를 멈췄어요':'Not watching','감시 시작을 누르면 다시 확인해요.':'Click Start watching to resume.','화면이 어두워요':'The screen is dark','맵을 이동하는 동안에는 판정을 쉬어요.':'Checks pause while you change maps.',
+'게임 화면이 멈춰 있어요':'The game screen is frozen','게임 창을 최소화했다면 다시 열어 주세요. 최소화하면 확인할 수 없어요.':'If the game is minimized, restore it. A minimized window can’t be checked.',
+'알레리아 확인 중…':'Checking Aleria…','알레리아 켜져 있음':'Aleria is active','알레리아 사라짐':'Aleria is gone','경고를 껐어요. 다시 먹으면 자동으로 감시를 이어가요.':'Alarm dismissed. Watching resumes when you use another one.','경고를 끄거나 알레리아를 다시 먹을 때까지 계속 알려요.':'The alarm keeps going until you dismiss it or use another one.','알레리아를 찾는 중':'Looking for Aleria',
+'미니 창 띄우기':'Open mini window','미니 창 닫기':'Close mini window','게임 위에 남은 시간과 알레리아 상태를 작은 창으로 띄워요.':'Shows the timers and Aleria status in a small window on top of the game.','회수':'Pickup','재획':'Farming',
+'미니 창을 띄우지 못했어요. 버튼을 다시 눌러 주세요.':'Couldn’t open the mini window. Click the button again.','이 브라우저는 미니 창을 지원하지 않아요. 최신 크롬이나 엣지에서 열어 주세요.':'This browser doesn’t support the mini window. Use a recent Chrome or Edge.',
 '리베 장비 계산기':'Libae Gear Calculator',
 '스캔 시작하기':'Start scanning','소켓 조합 보기':'Socket set','18줄 조합 보기':'18-line set','보유 장비 보기':'My gear',
 '데이터 관리':'Your data','자동 백업 폴더 선택':'Auto-backup folder','백업 내보내기':'Export backup','백업 불러오기':'Import backup',
@@ -2448,6 +2930,8 @@ const EX={
 /* 통째 패턴 (어순이 달라서 문장 전체를 다시 씀) */
 const pl=(n,w)=>n+' '+w+(+String(n).replace(/,/g,'')===1?'':'s');
 const RX=[
+ [/^(\d+)초$/,(_,n)=>n+' sec'],[/^(\d+)분$/,(_,n)=>n+' min'],[/^회수 알림 (\d+)번 울림$/,(_,n)=>'Pickup alerts: '+n],[/^(\d\d:\d\d)에 끝나요$/,(_,t)=>'Ends at '+t],
+ [/^일치도 (\d+)%$/,(_,n)=>'Match '+n+'%'],[/^버프가 켜져 있는데도 못 찾으면 아이콘을 다시 지정해 주세요\. 일치도 (\d+)%$/,(_,n)=>'If the buff is on but not found, set the icon again. Match '+n+'%'],
 [/^옵션 (\d)$/,(m,a)=>'Line '+a],
 [/^\((\d+) · 이 목표에 쓰는 장비 (\d+)\)$/,(m,a,b)=>'('+a+' · '+b+' used by this goal)'],
 [/^총 (\d+)줄 · 목표에 없는 스킬이 붙은 장비는 스킬 장비로 안 써요$/,(m,a)=>a+' lines total · gear with skills outside the goal isn’t used as skill gear'],
