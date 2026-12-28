@@ -249,10 +249,15 @@ main:not([data-tab=hunt])>#huntView{display:none}
 .hl-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 .hl-form label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600}.hl-form input{width:100%;font-weight:400}
 .hl-form input[aria-invalid=true]{border-color:var(--bad)}
-.hl-sum{display:flex;flex-wrap:wrap;gap:6px 32px;margin:16px 0 10px}.hl-sum span{color:var(--muted);font-size:12.5px}
-.hl-scroll{overflow:auto;max-height:420px}#hlTable{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
-#hlTable th{position:sticky;top:0;background:var(--paper);text-align:left;font-size:12px;color:var(--muted);font-weight:600}
-#hlTable :is(th,td){padding:7px 10px 7px 0;border-bottom:1px solid var(--line);white-space:nowrap}#hlTable td:nth-child(7){white-space:normal}
+.hl-form label>span,.hl-cry legend{display:flex;align-items:center;gap:5px;min-height:20px}.ic{width:20px;height:20px;flex:none}
+.hl-form>.hl-cry{grid-column:span 2;border:0;margin:0;padding:0;min-width:0}.hl-cry legend{padding:0;font-size:12.5px;font-weight:600;color:var(--ink2)}.hl-cry legend b{color:var(--ok)}
+.hl-cry>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}.hl-cry label{position:relative;display:block}.hl-cry input{padding-right:66px}
+.hl-form .hl-cry label>.u{position:absolute;right:10px;top:0;bottom:0;font-size:12px;font-weight:400;color:var(--muted);pointer-events:none}
+#hlMore .hl-form{margin:8px 0 4px}
+.hl-scroll{overflow:auto;max-height:460px;margin-top:16px}#hlTable table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+#hlTable th{position:sticky;top:0;background:var(--paper);text-align:left;font-size:12px;color:var(--muted);font-weight:600}#hlTable th .ic{width:17px;height:17px;vertical-align:-4px;margin-right:4px}
+#hlTable :is(th,td){padding:7px 10px 7px 0;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}#hlTable td small{display:block;font-size:11.5px;font-weight:400;color:var(--muted)}
+#hlTable .hl-sum td{background:#fbf3e6;font-weight:700}#hlTable :is(th,td):first-child{padding-left:8px}#hlTable td.memo{white-space:normal;min-width:80px}
 #hlTable button{padding:2px 9px;font-size:12px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #alPick{margin-top:12px}
 #alPickBox{overflow:auto;max-height:460px;border:1px solid var(--line2);border-radius:8px;background:#222}
@@ -399,17 +404,32 @@ main:not([data-tab=hunt])>#huntView{display:none}
 </section>
 <section class="card hunt-wide" aria-labelledby="hlTitle">
 <h2 id="hlTitle">사냥 기록</h2>
+<!-- 사냥 기록 아이콘: 직접 그린 그림 (게임 이미지 아님) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="ic-kill" viewBox="0 0 24 24"><path d="M12 2.5c-5 0-8.5 3.4-8.5 8 0 2.9 1.4 4.9 3.5 6.1V20a1.3 1.3 0 0 0 1.3 1.3h7.4A1.3 1.3 0 0 0 17 20v-3.4c2.1-1.2 3.5-3.2 3.5-6.1 0-4.6-3.500-8-8.500-8z" fill="#f2ede2" stroke="#4a4339" stroke-width="1.5"/><circle cx="8.600" cy="11" r="2.100" fill="#b4322a"/><circle cx="15.400" cy="11" r="2.100" fill="#b4322a"/><path d="M12 13.500l-1.100 2h2.200zM10.300 18.200v3M13.700 18.200v3" fill="#4a4339" stroke="#4a4339" stroke-width="1.200"/></symbol>
+<symbol id="ic-cry" viewBox="0 0 24 24"><path d="M12 1.800l7 6.200-2.200 9L12 22.200 7.200 17 5 8z" fill="#a884f0"/><path d="M12 1.800L9 8.600l3 13.600L7.200 17 5 8z" fill="#cdb6ff"/><path d="M12 1.800l3 6.800-3 13.600L9 8.600z" fill="#8d63e0"/><path d="M12 1.800l7 6.200-2.200 9L12 22.200 7.200 17 5 8zM5 8l4 .6h6l4-.6" fill="none" stroke="#51318f" stroke-width="1.300" stroke-linejoin="round"/></symbol>
+<symbol id="ic-map" viewBox="0 0 24 24"><path d="M12 2.500a9.500 9.500 0 1 0 9.300 11.400l-3.900-1.200 1.200-3.400-3.600-.8 1-3.700z" fill="#d79a3c" stroke="#6b4210" stroke-width="1.500" stroke-linejoin="round"/><path d="M11.500 6.500a5.500 5.500 0 1 0 5.200 7.300" fill="none" stroke="#6b4210" stroke-width="1.200"/><path d="M9 14.500l2.500-4 2 3" fill="none" stroke="#fff0c8" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-sil" viewBox="0 0 24 24"><path d="M2 6h20v4a2 2 0 0 0 0 4v4H2v-4a2 2 0 0 0 0-4z" fill="#d5dbe3" stroke="#5b6675" stroke-width="1.4" stroke-linejoin="round"/><path d="M6 6.8v10.4M18 6.8v10.4" stroke="#5b6675" stroke-width="1" stroke-dasharray="1.6 1.6"/><path d="M12 8.2l1.15 2.35 2.6.38-1.88 1.83.44 2.58L12 14.12l-2.31 1.22.44-2.58-1.88-1.83 2.6-.38z" fill="#f8fafc" stroke="#5b6675" stroke-width=".7"/></symbol>
+<symbol id="ic-gold" viewBox="0 0 24 24"><path d="M2 6h20v4a2 2 0 0 0 0 4v4H2v-4a2 2 0 0 0 0-4z" fill="#f3c545" stroke="#7d5607" stroke-width="1.4" stroke-linejoin="round"/><path d="M6 6.8v10.4M18 6.8v10.4" stroke="#7d5607" stroke-width="1" stroke-dasharray="1.6 1.6"/><path d="M12 8.2l1.15 2.35 2.6.38-1.88 1.83.44 2.58L12 14.12l-2.31 1.22.44-2.58-1.88-1.83 2.6-.38z" fill="#fff3bf" stroke="#7d5607" stroke-width=".7"/></symbol>
+</svg>
 <form id="hlForm" novalidate>
 <div class="hl-form">
-<label>시작 메소<input id="hlM0" autocomplete="off" placeholder="12억 3400만"></label><label>끝 메소<input id="hlM1" autocomplete="off" placeholder="15억 200만"></label>
-<label>시작 경험치 % (선택)<input id="hlE0" inputmode="decimal" autocomplete="off" placeholder="42.63"></label><label>끝 경험치 % (선택)<input id="hlE1" inputmode="decimal" autocomplete="off" placeholder="43.1"></label>
-<label>사냥한 시간(분)<input id="hlMin" inputmode="numeric" autocomplete="off" placeholder="비우면 재획 타이머 시간"></label><label>메모 (선택)<input id="hlMemo" maxlength="40" autocomplete="off" placeholder="사냥터 이름 등"></label>
+<label><span><svg class="ic" aria-hidden="true"><use href="#ic-kill"/></svg>마릿수</span><input id="hlKill" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+<fieldset class="hl-cry"><legend><svg class="ic" aria-hidden="true"><use href="#ic-cry"/></svg>크리스탈 <b id="hlCrySum"></b></legend><div><label><input id="hlC1" inputmode="numeric" autocomplete="off" placeholder="0"><span class="u">1개짜리</span></label><label><input id="hlC10" inputmode="numeric" autocomplete="off" placeholder="0"><span class="u">10개짜리</span></label><label><input id="hlC100" inputmode="numeric" autocomplete="off" placeholder="0"><span class="u">100개짜리</span></label></div></fieldset>
+<label><span><svg class="ic" aria-hidden="true"><use href="#ic-map"/></svg>마패조각</span><input id="hlMap" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+<label><span><svg class="ic" aria-hidden="true"><use href="#ic-sil"/></svg>실버티켓</span><input id="hlSil" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+<label><span><svg class="ic" aria-hidden="true"><use href="#ic-gold"/></svg>골드티켓</span><input id="hlGold" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+<label><span>사냥한 시간(분)</span><input id="hlMin" inputmode="numeric" autocomplete="off" placeholder="비우면 재획 타이머 시간"></label>
+<label><span>메모 (선택)</span><input id="hlMemo" maxlength="40" autocomplete="off" placeholder="사냥터 이름 등"></label>
 </div>
+<details class="settings" id="hlMore"><summary>메소·경험치도 기록하기 (선택)</summary><div class="hl-form">
+<label>시작 메소<input id="hlM0" autocomplete="off" placeholder="12억 3400만"></label><label>끝 메소<input id="hlM1" autocomplete="off" placeholder="15억 200만"></label>
+<label>시작 경험치 %<input id="hlE0" inputmode="decimal" autocomplete="off" placeholder="42.63"></label><label>끝 경험치 %<input id="hlE1" inputmode="decimal" autocomplete="off" placeholder="43.1"></label>
+</div></details>
 <div class="row" style="margin-top:12px"><button type="submit" class="primary">기록 저장</button><span id="hlMsg" class="compact" role="status"></span></div>
 </form>
-<p id="hlEmpty" class="compact muted" style="margin:14px 0 0">기록을 저장하면 시간당 메소와 경험치를 계산해서 여기에 모아요. 기록은 이 브라우저에만 저장돼요.</p>
-<div id="hlSum" class="hl-sum" hidden><div><span>오늘</span> <b id="hlToday"></b></div><div><span>최근 7일</span> <b id="hlWeek"></b></div></div>
-<div class="hl-scroll"><table id="hlTable" hidden><thead><tr><th>저장한 때</th><th>시간</th><th>메소</th><th>시간당 메소</th><th>경험치</th><th>시간당 경험치</th><th>메모</th><th><span class="sr">삭제</span></th></tr></thead><tbody id="hlRows"></tbody></table></div>
+<p id="hlEmpty" class="compact muted" style="margin:14px 0 0">기록을 저장하면 시간당 획득량을 계산해서 여기에 모아요. 기록은 이 브라우저에만 저장돼요.</p>
+<div class="hl-scroll" id="hlTable" hidden><table><thead><tr><th>저장한 때</th><th>시간</th><th><svg class="ic" aria-hidden="true"><use href="#ic-kill"/></svg>마릿수</th><th><svg class="ic" aria-hidden="true"><use href="#ic-cry"/></svg>크리스탈</th><th><svg class="ic" aria-hidden="true"><use href="#ic-map"/></svg>마패조각</th><th><svg class="ic" aria-hidden="true"><use href="#ic-sil"/></svg>실버티켓</th><th><svg class="ic" aria-hidden="true"><use href="#ic-gold"/></svg>골드티켓</th><th>메소</th><th>경험치</th><th>메모</th><th><span class="sr">삭제</span></th></tr></thead><tbody id="hlSum" class="hl-sum"></tbody><tbody id="hlRows"></tbody></table></div>
 </section>
 <section class="card hunt-wide" aria-labelledby="hsTitle">
 <h2 id="hsTitle">알림 설정</h2>
@@ -2670,7 +2690,7 @@ const HUNT=(()=>{
  /* ---- 사냥 기록: 직접 적은 값으로 시간당 수익을 계산해 이 브라우저에만 저장 ---- */
  const LOGKEY='libae-hunt-log',EN=()=>window.UI_LANG==='en';
  let logs=[],draft={};
- try{const v=JSON.parse(localStorage.getItem(LOGKEY)||'{}');if(Array.isArray(v.logs))logs=v.logs.filter(l=>l&&l.t>0&&l.min>0&&Number.isFinite(l.meso));if(v.draft&&typeof v.draft==='object')draft=v.draft;}catch(e){}
+ try{const v=JSON.parse(localStorage.getItem(LOGKEY)||'{}');if(Array.isArray(v.logs))logs=v.logs.filter(l=>l&&l.t>0&&l.min>0);if(v.draft&&typeof v.draft==='object')draft=v.draft;}catch(e){}
  const saveLog=()=>{try{localStorage.setItem(LOGKEY,JSON.stringify({logs,draft}));return true;}catch(e){return false;}};
  // "12억 3400만", "1,234,567", "1.5b", "300m" 모두 읽음. 못 읽으면 null
  function parseMeso(s){
@@ -2684,45 +2704,63 @@ const HUNT=(()=>{
   if(n<1e4)return n.toLocaleString('ko-KR');const man=Math.round(n/1e4),jo=Math.floor(man/1e8),eok=Math.floor(man/1e4)%1e4,m=man%1e4;
   return [jo&&jo+'조',eok&&eok+'억',m&&m.toLocaleString('ko-KR')+'만'].filter(Boolean).join(' ');
  }
- const F={m0:'hlM0',m1:'hlM1',e0:'hlE0',e1:'hlE1',min:'hlMin',memo:'hlMemo'};
+ const ITEMS=[['kill','hlKill'],['cry',null],['map','hlMap'],['sil','hlSil'],['gold','hlGold']],CRY=[['c1','hlC1',1],['c10','hlC10',10],['c100','hlC100',100]];
+ const F={kill:'hlKill',c1:'hlC1',c10:'hlC10',c100:'hlC100',map:'hlMap',sil:'hlSil',gold:'hlGold',m0:'hlM0',m1:'hlM1',e0:'hlE0',e1:'hlE1',min:'hlMin',memo:'hlMemo'};
  const spent=()=>Math.round((mainMs()-Math.max(0,left(st.m,mainMs())))/60000);
+ // 빈 칸은 null, 숫자가 아니면 NaN
+ const count=id=>{const s=$(id).value.replace(/[,\s]/g,'');return s===''?null:/^\d{1,9}$/.test(s)?+s:NaN;};
+ const crystals=()=>{const v=CRY.map(([,id])=>count(id));return v.every(n=>n===null)?null:v.reduce((s,n,i)=>s+(n||0)*CRY[i][2],0);};
  function readLog(){
   const v=k=>$(F[k]).value.trim(),err=(k,m)=>({err:m,k});
-  const m0=parseMeso(v('m0')),m1=parseMeso(v('m1'));
-  if(m0==null)return err('m0','시작 메소를 숫자로 적어 주세요. 예: 12억 3400만');
-  if(m1==null)return err('m1','끝 메소를 숫자로 적어 주세요. 예: 15억 200만');
-  if(m1<m0)return err('m1','끝 메소가 시작 메소보다 적어요. 사냥 중에 쓴 메소는 끝 메소에 더해 주세요.');
+  const q={};
+  for(const k of ['kill','c1','c10','c100','map','sil','gold'])if(Number.isNaN(count(F[k])))return err(k,'개수는 0 이상의 숫자로만 적어 주세요.');
+  for(const [k,id] of ITEMS){const n=id?count(id):crystals();if(n!==null)q[k]=n;}
+  let m0=null,m1=null;
+  // 끝 메소를 적었을 때만 메소를 기록 (시작 메소는 이전 기록에서 옮겨져 있을 수 있음)
+  if(v('m1')){m0=parseMeso(v('m0'));m1=parseMeso(v('m1'));
+   if(m0==null)return err('m0','시작 메소를 숫자로 적어 주세요. 예: 12억 3400만');
+   if(m1==null)return err('m1','끝 메소를 숫자로 적어 주세요. 예: 15억 200만');
+   if(m1<m0)return err('m1','끝 메소가 시작 메소보다 적어요. 사냥 중에 쓴 메소는 끝 메소에 더해 주세요.');}
+  if(!Object.keys(q).length&&m1==null&&!v('e1'))return err('kill','기록할 값을 하나 이상 적어 주세요.');
   const min=v('min')?+v('min'):spent();
   if(!(min>=1&&min<=1440))return err('min','사냥한 시간을 1~1440분으로 적어 주세요.');
   let exp=null;
-  if(v('e0')||v('e1')){const a=v('e0')===''?NaN:+v('e0'),b=v('e1')===''?NaN:+v('e1');
+  if(v('e1')){const a=v('e0')===''?NaN:+v('e0'),b=v('e1')===''?NaN:+v('e1');
    if(!(a>=0&&a<=100))return err('e0','경험치는 시작과 끝을 모두 0~100 사이로 적어 주세요.');
    if(!(b>=0&&b<=100))return err('e1','경험치는 시작과 끝을 모두 0~100 사이로 적어 주세요.');
    exp=b>=a?b-a:b+100-a;} // 끝이 더 작으면 레벨이 한 번 오른 것으로 계산
-  return {t:Date.now(),min:Math.round(min),meso:m1-m0,exp,memo:v('memo').slice(0,40),end:m1,e1:v('e1')};
+  return {t:Date.now(),min:Math.round(min),q,meso:m1==null?null:m1-m0,exp,memo:v('memo').slice(0,40),end:m1??v('m0'),e1:v('e1')||v('e0')};
  }
  const pct=n=>(Math.round(n*1000)/1000)+'%';
  function renderLog(){
-  const body=$('hlRows');body.replaceChildren(...logs.map(l=>{
-   const tr=el('tr'),h=l.min/60,d=new Date(l.t);
-   const cells=[d.toLocaleString(EN()?'en-US':'ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),l.min+'분',fmtMeso(l.meso),fmtMeso(l.meso/h),l.exp==null?'–':pct(l.exp),l.exp==null?'–':pct(l.exp/h)];
-   cells.forEach(c=>tr.append(el('td',c)));const m=el('td',l.memo||'');m.dataset.noi18n='';
+  const num=n=>n.toLocaleString('en-US'),per=(n,min,f)=>f(n/min*60);
+  // 큰 글씨 = 얻은 양, 작은 글씨 = 시간당
+  const cell=(n,min,f)=>{const td=el('td',n==null?'–':f(n));if(n!=null)td.append(el('small','시간당 '+per(n,min,f)));return td;};
+  const dec=n=>num(n>=100?Math.round(n):Math.round(n*10)/10);
+  const line=(first,l)=>{const tr=el('tr');tr.append(el('td',first),el('td',l.min+'분'));for(const [k] of ITEMS)tr.append(cell(l.q?.[k],l.mins?.[k]||l.min,dec));tr.append(cell(l.meso,l.mins?.meso||l.min,fmtMeso),cell(l.exp,l.mins?.exp||l.min,pct));return tr;};
+  $('hlRows').replaceChildren(...logs.map(l=>{
+   const tr=line(new Date(l.t).toLocaleString(EN()?'en-US':'ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),l);
+   const m=el('td',l.memo||'','memo');m.dataset.noi18n='';
    const x=el('td'),b=el('button','삭제');b.type='button';b.onclick=()=>{if(!confirm('이 기록을 지울까요?'))return;logs=logs.filter(v=>v!==l);saveLog();renderLog();};x.append(b);tr.append(m,x);return tr;}));
-  $('hlTable').hidden=!logs.length;
-  const day=new Date();day.setHours(0,0,0,0);
-  const sum=since=>{const a=logs.filter(l=>l.t>=since),min=a.reduce((s,l)=>s+l.min,0),me=a.reduce((s,l)=>s+l.meso,0);return min?fmtMeso(me)+' ('+(EN()?fmtMeso(me/min*60)+'/hour, '+min+' min':'시간당 '+fmtMeso(me/min*60)+', '+min+'분')+')':'–';};
-  const wk=new Date(day);wk.setDate(wk.getDate()-6);
-  $('hlToday').textContent=sum(+day);$('hlWeek').textContent=sum(+wk);$('hlSum').hidden=!logs.length;
-  $('hlEmpty').hidden=!!logs.length;
+  // 합계의 시간당 값은 그 항목을 적은 기록의 시간만으로 나눔 (안 적은 기록 때문에 낮아지지 않게)
+  const sum=(name,since)=>{const a=logs.filter(l=>l.t>=since),o={min:a.reduce((s,l)=>s+l.min,0),q:{},mins:{}};
+   const add=(k,get,put)=>{const r=a.filter(l=>get(l)!=null);if(r.length){put(r.reduce((s,l)=>s+get(l),0));o.mins[k]=r.reduce((s,l)=>s+l.min,0);}};
+   for(const [k] of ITEMS)add(k,l=>l.q?.[k],n=>o.q[k]=n);add('meso',l=>l.meso,n=>o.meso=n);add('exp',l=>l.exp,n=>o.exp=n);
+   const tr=line(name,o);tr.append(el('td'),el('td'));return tr;};
+  const day=new Date();day.setHours(0,0,0,0);const wk=new Date(day);wk.setDate(wk.getDate()-6);
+  $('hlSum').replaceChildren(sum('오늘 합계',+day),sum('최근 7일 합계',+wk));
+  $('hlTable').hidden=!logs.length;$('hlEmpty').hidden=!!logs.length;
  }
- for(const [k,id] of Object.entries(F)){$(id).value=draft[k]??'';$(id).oninput=()=>{draft[k]=$(id).value;saveLog();$(id).removeAttribute('aria-invalid');$('hlMsg').textContent='';};}
+ const showCry=()=>{const n=crystals();$('hlCrySum').textContent=n?'합계 '+n.toLocaleString('en-US')+'개':'';};
+ for(const [k,id] of Object.entries(F)){$(id).value=draft[k]??'';$(id).oninput=()=>{draft[k]=$(id).value;saveLog();$(id).removeAttribute('aria-invalid');$('hlMsg').textContent='';showCry();};}
+ $('hlMore').open=!!(draft.m0||draft.m1||draft.e0||draft.e1);showCry();
  $('hlForm').onsubmit=e=>{
   e.preventDefault();const l=readLog();
-  if(l.err){$('hlMsg').textContent=l.err;$(F[l.k]).setAttribute('aria-invalid','true');$(F[l.k]).focus();return;}
+  if(l.err){if($(F[l.k]).closest('#hlMore'))$('hlMore').open=true;$('hlMsg').textContent=l.err;$(F[l.k]).setAttribute('aria-invalid','true');$(F[l.k]).focus();return;}
   const {end,e1,...rec}=l;logs.unshift(rec);logs=logs.slice(0,500);
   // 다음 사냥은 이번 끝 값에서 이어지므로 시작 칸에 옮겨 둠
-  draft={m0:fmtMeso(end)===''?'':end.toLocaleString('en-US'),e0:e1,memo:rec.memo};for(const [k,id] of Object.entries(F))$(id).value=draft[k]??'';
-  $('hlMsg').textContent=saveLog()?'저장했어요. 끝 값은 다음 사냥의 시작 값으로 옮겨 뒀어요.':'브라우저에 저장하지 못했어요. 새로고침하면 이 기록이 사라져요.';renderLog();
+  draft={m0:end.toLocaleString('en-US'),e0:e1,memo:rec.memo};for(const [k,id] of Object.entries(F))$(id).value=draft[k]??'';
+  $('hlMsg').textContent=!saveLog()?'브라우저에 저장하지 못했어요. 새로고침하면 이 기록이 사라져요.':l.meso!=null||l.exp!=null?'저장했어요. 끝 값은 다음 사냥의 시작 값으로 옮겨 뒀어요.':'저장했어요.';showCry();renderLog();
  };
 
  /* ---- 미니 창: 항상 위에 뜨는 작은 창 (크롬·엣지 기본 기능, 설치 없음) ---- */
@@ -2820,6 +2858,9 @@ const shortSeq=s=>[...s].map(c=>SHORT[c]||c).join('+');
 
 /* 통째 문장 */
 const EX={
+'마릿수':'Kills','크리스탈':'Quanah Crystals','마패조각':'Mapae Fragments','실버티켓':'Silver Ticket','골드티켓':'Gold Ticket','1개짜리':'×1','10개짜리':'×10','100개짜리':'×100',
+'메소·경험치도 기록하기 (선택)':'Also log meso and EXP (optional)','시작 경험치 %':'Start EXP %','끝 경험치 %':'End EXP %','오늘 합계':'Today','최근 7일 합계':'Last 7 days','저장했어요.':'Saved.','개수는 0 이상의 숫자로만 적어 주세요.':'Enter counts as whole numbers, 0 or more.','기록할 값을 하나 이상 적어 주세요.':'Enter at least one value to log.',
+'기록을 저장하면 시간당 획득량을 계산해서 여기에 모아요. 기록은 이 브라우저에만 저장돼요.':'Saved entries appear here with hourly rates. They are stored only in this browser.',
 '사냥 기록':'Hunting log','시작 메소':'Start meso','끝 메소':'End meso','시작 경험치 % (선택)':'Start EXP % (optional)','끝 경험치 % (선택)':'End EXP % (optional)','사냥한 시간(분)':'Minutes hunted','메모 (선택)':'Note (optional)','기록 저장':'Save entry',
 '12억 3400만':'1.23b','15억 200만':'1.5b','비우면 재획 타이머 시간':'Blank = farming timer','사냥터 이름 등':'Map name, etc.',
 '기록을 저장하면 시간당 메소와 경험치를 계산해서 여기에 모아요. 기록은 이 브라우저에만 저장돼요.':'Saved entries appear here with meso and EXP per hour. They are stored only in this browser.',
@@ -2930,6 +2971,7 @@ const EX={
 /* 통째 패턴 (어순이 달라서 문장 전체를 다시 씀) */
 const pl=(n,w)=>n+' '+w+(+String(n).replace(/,/g,'')===1?'':'s');
 const RX=[
+ [/^시간당 ([\d.,]+(?:[KMB%])?)$/,(_,n)=>n+'/hour'],[/^합계 ([\d,]+)개$/,(_,n)=>'Total '+n],
  [/^(\d+)초$/,(_,n)=>n+' sec'],[/^(\d+)분$/,(_,n)=>n+' min'],[/^회수 알림 (\d+)번 울림$/,(_,n)=>'Pickup alerts: '+n],[/^(\d\d:\d\d)에 끝나요$/,(_,t)=>'Ends at '+t],
  [/^일치도 (\d+)%$/,(_,n)=>'Match '+n+'%'],[/^버프가 켜져 있는데도 못 찾으면 아이콘을 다시 지정해 주세요\. 일치도 (\d+)%$/,(_,n)=>'If the buff is on but not found, set the icon again. Match '+n+'%'],
 [/^옵션 (\d)$/,(m,a)=>'Line '+a],
