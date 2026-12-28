@@ -733,7 +733,7 @@ const slotWordsKo=[['모자',0],['상의',1],['하의',2],['장갑',3],['신발'
 // 순서 중요: 직업 → 보스/크리/방무 → 공마 → 일반 데미지
 const skillPatterns=[
  ['leap',/d[il1]men[s5][il1][o0]n(?:a[l1]|c)|\bleap\b|차원|도약/], // OCR: Dimensioncd Lecip
- ['white',/wh[il1]te\s*h[o0][l1]e|h[il1]te\s*h[o0][l1]e|화이트|화이트\s*홀/], // OCR: ffhite·vvhite Hole
+ ['white',/wh[il1]te\s*h[o0a][l1]e|h[il1]te\s*h[o0a][l1]e|화이트|화이트\s*홀/], // OCR: ffhite·vvhite Hole·White Hale
  ['registry',/reg[il1]s?t[ry]+|레지스트리/],
  ['warrior',/warr[il1][o0]r|(?:w|vv|v)[a@il1]rr[il1][o0]r|전사/], // OCR: virrior·vvarrior
  ['mage',/mag[il1]c[il1]an|\bmage\b|마법사/],
@@ -858,35 +858,50 @@ function classify(name){
  }
  return best;
 }
-const HOLO=/h[o0][l1][o0]gr?a?m|홀로그램/i;
+const HOLO=/h[o0a]{1,2}[l1][o0a]gr?a?m|홀로그램/i; // OCR: Holagram·Haolagram
 const STOP=/scroll\s*enhance|jewel\s*stat|potential\s*:|잠재\s*옵션|주문서/i;
 // 스킬 줄 읽기: "[Hologram]" 이 나올 때마다 새 옵션으로 끊어서 본다.
 // OCR이 "+1"을 빠뜨리거나 두 줄을 한 줄로 붙여 읽어도 옵션을 각각 잡는다.
 // 긴 스킬 이름이 여러 줄로 쪼개진 경우 합친다:
 // "Attack Power & Magic ATT Enhancement" / "[Hologram]" / "Skill Lv. +1" → 한 줄로
-const LONE_HOLO=/^[\[({]?\s*h[o0][l1][o0]gr?a?m\s*[\]})j|1l]?$/i;
+const LONE_HOLO=/^[\[({]?\s*h[o0a]{1,2}[l1][o0a]gr?a?m\s*[\]})j|1l]?$/i;
+// "[Hologram] & Magic" · "[Hologram] Damage" 처럼 스킬 이름 일부만 붙은 짧은 Hologram 줄
+const HOLO_FRAG=/^\W*\w?\W*[\[({]?\s*h[o0a]{1,2}[l1][o0a]gr?a?m\s*[\]})j|1l]?\s*(\S+(?:\s+\S+)?)\s*$/i;
+const isHoloFrag=t=>{const m=t.match(HOLO_FRAG);return Boolean(m)&&m[1].length<=14&&!HAS_LV.test(t)&&!/enhancement|attack\s+s?kill/i.test(m[1]);};
+// 레벨 표시까지 붙은 나머지 조각: "§ Enhancement Skill Ly. +1" · "Skill Lv. +1"
+const TAIL_FRAG=/^\W*\w{0,2}\W*(?=(?:enhancement|attack|s?kill)\b)/i;
 const HAS_LV=/[+＋]\s*[1il!|\]]|\bl[vwyu]{1,2}\b|level|[+＋]\s*$/i;
 function joinSplitNames(rows){
  const rs=rows.map(r=>({...r,text:r.text.replace(/\s+/g,' ').trim()}));
  for(let i=0;i<rs.length;i++){
   if(!/(?:enhancement|attack(?:\s+s?kill)?)\s*$/i.test(rs[i].text)||HAS_LV.test(rs[i].text))continue;
   let j=i+1,holo=HOLO.test(rs[i].text);
+  let frag='';
   if(rs[j]&&LONE_HOLO.test(rs[j].text)){holo=true;j++;}
+  else if(rs[j]&&isHoloFrag(rs[j].text)){holo=true;frag=' '+rs[j].text.match(HOLO_FRAG)[1];j++;} // "…ATT Enhancement" / "[Hologram] & Magic" / "Skill Lv. +1"
   const nx=rs[j];
   if(!nx||!/^\W*\w{0,3}\W*(?:s?kill\b|level\b|l[vwyu]\b)/i.test(nx.text))continue;
   if(i>0&&LONE_HOLO.test(rs[i-1].text)){holo=true;rs[i-1].text='';}
-  rs[i].text=(holo&&!HOLO.test(rs[i].text)?'[Hologram] ':'')+rs[i].text+' '+nx.text.replace(/^\W*\w{0,3}\W*(?=s?kill|level|l[vwyu])/i,'');
+  rs[i].text=(holo&&!HOLO.test(rs[i].text)?'[Hologram] ':'')+rs[i].text+frag+' '+nx.text.replace(/^\W*\w{0,3}\W*(?=s?kill|level|l[vwyu])/i,'');
   for(let k=i+1;k<=j;k++)rs[k].text='';
+ }
+ // "[Hologram] Damage" + "Enhancement Skill Lv. +1" 처럼 앞부분만 있는 Hologram 줄은 바로 아래(없으면 바로 위 — OCR이 순서를 뒤집기도 함) 나머지 조각과 합침
+ for(let i=0;i<rs.length;i++){
+  if(!rs[i].text||!isHoloFrag(rs[i].text))continue;
+  const c=[rs[i+1],rs[i-1]].find(r=>r&&r.text&&!HOLO.test(r.text)&&HAS_LV.test(r.text)&&TAIL_FRAG.test(r.text));
+  if(!c)continue;
+  rs[i].text=rs[i].text.replace(/\s+$/,'')+' '+c.text.replace(TAIL_FRAG,'');c.text='';
  }
  return rs.filter(r=>r.text);
 }
+const FULL_NAME={white:/\bwh[il1]te\s+h[o0a][l1]e\b/i,leap:/\bd[il1]men[s5][il1][o0]na[l1]\s+l[e3]a?p\b/i,registry:/\breg[il1]stry\b/i};
 function parseOptions(rows){
  const options=[];
  for(const r of joinSplitNames(splitRows(rows))){
   let raw=r.text;
   const stop=raw.search(STOP);
   if(stop>=0)raw=raw.slice(0,stop);
-  for(const seg of raw.split(/(?=[\[({]?\s*h[o0][l1][o0]gr?a?m)/i)){
+  for(const seg of raw.split(/(?=[\[({]?\s*h[o0a]{1,2}[l1][o0a]gr?a?m)/i)){
    if(seg.trim().length<4)continue;
    // OCR이 "[Hologram]"을 빠뜨려도 "… Attack/Enhancement Skill … Lv. +1" 형태면 스킬 줄로 본다
    // 작은 화면에서는 "Lv. +1"이 "Lu. +", "Skill"이 "kill"로 읽히기도 함
@@ -899,12 +914,13 @@ function parseOptions(rows){
     if(known==='damage'&&!/enh|ance|ment|강화/.test(lower))continue;
    }else{
     // [Hologram] 없이 나오는 건 차원 도약·화이트 홀·레지스트리 + 레벨 표시뿐 (스탯 줄 제외)
-    if(!['leap','white','registry'].includes(known)||!HAS_LV.test(seg))continue;
-    name=name.replace(/^.*?(?=d[il1]men|[a-z]*h[il1]te\s*h[o0][l1]e|reg[il1]|차원|화이트|레지)/i,'');
+    // 레벨 표시가 깨져도("White Hole P|") 이름 전체가 또렷하고 숫자가 없으면 인정
+    if(!['leap','white','registry'].includes(known)||!(HAS_LV.test(seg)||!/\d/.test(seg)&&FULL_NAME[known].test(seg)))continue;
+    name=name.replace(/^.*?(?=d[il1]men|[a-z]*h[il1]te\s*h[o0a][l1]e|reg[il1]|차원|화이트|레지)/i,'');
    }
    const id=known||'other';
    // 표시용 이름 정리: "[Hologram] Boss Damage Enhancement" 형태로
-   name=name.replace(/^[\[({]?\s*h[o0][l1][o0]gr?a?m\s*[\]})j|1l]?\s*/i,'').replace(/\b[a-z]/g,c=>c.toUpperCase()).replace(/\bAtt\b/g,'ATT');
+   name=name.replace(/^[\[({]?\s*h[o0a]{1,2}[l1][o0a]gr?a?m\s*[\]})j|1l]?\s*/i,'').replace(/\b[a-z]/g,c=>c.toUpperCase()).replace(/\bAtt\b/g,'ATT');
    if(holo)name='[Hologram] '+name;
    if(options.some(o=>id==='other'?o.name===name:o.id===id&&Math.abs(o.x-r.x)<r.h*8))continue;
    options.push({id,name,x:r.x,y:r.y});
@@ -1519,6 +1535,8 @@ const sockText=s=>s&&s.length?s.map(c=>SOCK_KO[c]||c).join('·'):'없음';
 // (실제 게임 화면으로 맞춤: 상자 = 테두리 진한 정사각형, 위쪽은 회청색 → 아래쪽은 흰색/연회색.
 //  보석은 상자 위쪽 6~23% 높이, 테두리 색이 소켓 색: 빨강=빨간 테두리+분홍 속, 보라, 파랑, 회색=무채색, 무지개=여러 색 테두리)
 // 툴팁의 장비 아이콘 상자(테두리 진한 정사각형, 아래쪽이 흰색/연회색) 찾기. rect 안 좌표 기준 {bx,ty,L} 목록
+// 마지막으로 찾은 아이콘 상자 크기 — 마우스 손 커서가 상자 왼쪽 테두리를 덮어 가려도 오른쪽 테두리 + 이 크기로 상자를 잡음
+let lastIconL=0;
 function findIconBoxes(rect,minL=40,firstOnly=true,white=190){
  const x0=Math.max(0,Math.floor(rect.x)),y0=Math.max(0,Math.floor(rect.y));
  const w=Math.min(shot.width-x0,Math.ceil(rect.w)),h=Math.min(shot.height-y0,Math.ceil(rect.h));
@@ -1540,36 +1558,49 @@ function findIconBoxes(rect,minL=40,firstOnly=true,white=190){
    const gapMax=Math.max(6,Math.round(runL*.07));
    for(let xx=start-1;xx>start-1-gapMax;xx--)if(edge(px(xx,y))){lb=xx;break;}
    for(let xx=start+runL;xx<start+runL+gapMax;xx++)if(edge(px(xx,y))){rb=xx;break;}
-   if(lb<0||rb<0)continue;
-   const bx0=lb+1,L=rb-lb-1;
-   if(L<minL||L>240)continue;
-   let by=y;
-   // 아래 테두리 찾기: 왼쪽 테두리가 흐려 넓어지는 큰 화면에서도 테두리에 걸리지 않도록 상자 크기에 비례해 안쪽 열을 씀
-   const cx=bx0+Math.max(2,Math.round(L*.06));
-   while(by<y+L&&Math.max(...px(cx,by))>=150)by++;
-   if(by>=y+L)continue;
-   const ty=by-L+1;
-   if(ty<0)continue;
-   // 정사각형 테두리 확인 (미니맵 등 오인 방지). 마우스 커서가 한쪽을 가릴 수 있어 한쪽은 60%만 보여도 됨
-   let n=0,okL=0,okR=0,okB=0;
-   for(let yy=ty+2;yy<by-1;yy+=2){n++;if(edge(px(lb,yy))||edge(px(lb-1,yy))||edge(px(lb+1,yy)))okL++;if(edge(px(rb,yy))||edge(px(rb+1,yy))||edge(px(rb-1,yy)))okR++;}
-   let m=0;for(let xx=bx0+2;xx<bx0+L-2;xx+=2){m++;if(edge(px(xx,by))||edge(px(xx,by+1))||edge(px(xx,by-1)))okB++;}
-   if(okB<m*.9||Math.min(okL,okR)<n*.6||Math.max(okL,okR)<n*.9)continue;
-   // 위 테두리도 있어야 정사각형 상자 (말풍선 등 아래·옆만 맞는 흰 영역 제외). 보석·커서가 가릴 수 있어 60%만
-   let okT=0;for(let xx=bx0+2;xx<bx0+L-2;xx+=2){const yt=ty-1;if(edge(px(xx,yt))||edge(px(xx,yt-1))||edge(px(xx,yt+1))||edge(px(xx,yt-2)))okT++;}
-   if(okT<m*.6)continue;
-   // 상자 안쪽 가장자리(아래 절반)는 밝은 회백색이어야 함 — 어두운 게임 화면 위 흰 말풍선 같은 것 제외
-   let inn=0,innN=0;for(let yy=ty+L*.55;yy<ty+L*.9;yy+=2){innN+=2;if(Math.max(...px(bx0+3,yy))>=150)inn++;if(Math.max(...px(bx0+L-4,yy))>=150)inn++;}
-   if(inn<innN*.8)continue;
-   // 장비 아이콘 상자는 위쪽이 회청색, 아래쪽이 흰색인 그라데이션 (그냥 흰 UI 창은 제외)
-   const S=p=>p[0]+p[1]+p[2],topC=S(px(bx0+3,ty+L*.08))+S(px(bx0+L-4,ty+L*.08)),botC=S(px(bx0+3,by-L*.12))+S(px(bx0+L-4,by-L*.12));
-   if(topC>botC-120)continue;
-   // 가운데에 장비 그림(검은 외곽선)이 있어야 함
-   let dk=0,tot=0;
-   for(let yy=ty+L*.3;yy<ty+L*.8;yy+=2)for(let xx=bx0+L*.25;xx<bx0+L*.75;xx+=2){tot++;if(Math.max(...px(xx,yy))<90)dk++;}
-   if(dk<tot*.04)continue;
-   if(boxes.some(b=>Math.abs(b.bx-bx0)<L*.3&&Math.abs(b.ty-ty)<L*.3))continue;
-   boxes.push({bx:bx0,ty,L,x:x0+bx0,y:y0+ty});
+   // 상자 확인: 왼쪽 테두리 lb·오른쪽 테두리 rb 로 정사각형 상자인지 본다
+   const tryBox=(lb,rb)=>{
+    const bx0=lb+1,L=rb-lb-1;
+    if(L<minL||L>240)return null;
+    let by=y;
+    // 아래 테두리 찾기: 왼쪽 테두리가 흐려 넓어지는 큰 화면에서도 테두리에 걸리지 않도록 상자 크기에 비례해 안쪽 열을 씀
+    const cx=bx0+Math.max(2,Math.round(L*.06));
+    while(by<y+L&&Math.max(...px(cx,by))>=150)by++;
+    // 마우스 손 커서(흰색)가 상자 왼쪽 아래를 덮으면 왼쪽 열로는 아래 테두리를 지나쳐 버림 → 오른쪽 안쪽 열로도 찾아 더 위쪽 것을 씀
+    let byR=y;const cxR=bx0+L-1-Math.max(2,Math.round(L*.06));
+    while(byR<y+L&&Math.max(...px(cxR,byR))>=150)byR++;
+    if(byR<by)by=byR;
+    if(by>=y+L)return null;
+    const ty=by-L+1;
+    if(ty<0)return null;
+    // 정사각형 테두리 확인 (미니맵 등 오인 방지). 마우스 커서가 한쪽을 가릴 수 있어 한쪽은 60%만 보여도 됨
+    let n=0,okL=0,okR=0,okB=0;
+    for(let yy=ty+2;yy<by-1;yy+=2){n++;if(edge(px(lb,yy))||edge(px(lb-1,yy))||edge(px(lb+1,yy)))okL++;if(edge(px(rb,yy))||edge(px(rb+1,yy))||edge(px(rb-1,yy)))okR++;}
+    let m=0;for(let xx=bx0+2;xx<bx0+L-2;xx+=2){m++;if(edge(px(xx,by))||edge(px(xx,by+1))||edge(px(xx,by-1)))okB++;}
+    if(okB<m*.9||Math.min(okL,okR)<n*.6||Math.max(okL,okR)<n*.9)return null;
+    // 위 테두리도 있어야 정사각형 상자 (말풍선 등 아래·옆만 맞는 흰 영역 제외). 보석·커서가 가릴 수 있어 60%만
+    let okT=0;for(let xx=bx0+2;xx<bx0+L-2;xx+=2){const yt=ty-1;if(edge(px(xx,yt))||edge(px(xx,yt-1))||edge(px(xx,yt+1))||edge(px(xx,yt-2)))okT++;}
+    if(okT<m*.6)return null;
+    // 상자 안쪽 가장자리(아래 절반)는 밝은 회백색이어야 함 — 어두운 게임 화면 위 흰 말풍선 같은 것 제외
+    let inn=0,innN=0;for(let yy=ty+L*.55;yy<ty+L*.9;yy+=2){innN+=2;if(Math.max(...px(bx0+3,yy))>=150)inn++;if(Math.max(...px(bx0+L-4,yy))>=150)inn++;}
+    if(inn<innN*.8)return null;
+    // 장비 아이콘 상자는 위쪽이 회청색, 아래쪽이 흰색인 그라데이션 (그냥 흰 UI 창은 제외)
+    const S=p=>p[0]+p[1]+p[2],topC=S(px(bx0+3,ty+L*.08))+S(px(bx0+L-4,ty+L*.08)),botC=S(px(bx0+3,by-L*.12))+S(px(bx0+L-4,by-L*.12));
+    if(topC>botC-120)return null;
+    // 가운데에 장비 그림(검은 외곽선)이 있어야 함
+    let dk=0,tot=0;
+    for(let yy=ty+L*.3;yy<ty+L*.8;yy+=2)for(let xx=bx0+L*.25;xx<bx0+L*.75;xx+=2){tot++;if(Math.max(...px(xx,yy))<90)dk++;}
+    if(dk<tot*.04)return null;
+    if(boxes.some(b=>Math.abs(b.bx-bx0)<L*.3&&Math.abs(b.ty-ty)<L*.3))return null;
+    return {bx:bx0,ty,L,x:x0+bx0,y:y0+ty};
+   };
+   let box=lb>=0&&rb>=0?tryBox(lb,rb):null;
+   // 마우스 손 커서가 상자 왼쪽 테두리를 덮으면 왼쪽 테두리가 안 보이거나 커서 외곽선을 테두리로 잘못 잡음
+   // → 앞서 찾은 상자 크기(lastIconL)로 왼쪽 테두리 위치를 정해 한 번 더 (정사각형 확인은 그대로 거침)
+   if(!box&&rb>=0&&lastIconL){const alt=rb-lastIconL-1;if(alt>=1&&(lb<0||alt<lb-1))box=tryBox(alt,rb);}
+   if(!box)continue;
+   const {bx:bx0,ty,L}=box;
+   boxes.push({bx:bx0,ty,L,x:x0+bx0,y:y0+ty});lastIconL=L;
    if(firstOnly)return {boxes,px};
   }
  }
@@ -2151,14 +2182,17 @@ try{localStorage.removeItem('quanah-buffwatch-v1');localStorage.removeItem('quan
    Google Apps Script(개발자 구글 시트/드라이브)로 전송한다. */
 const REPORT_URL='https://script.google.com/macros/s/AKfycbw8cV2kGwJSxQkVJwp5XSjRvSNIwKXkMywMzyinlZM9JimGD2DMzgkM8UGe6-jOwRmQ/exec';
 const reportUrl=()=>{try{return localStorage.getItem('quanah-report-url')||REPORT_URL;}catch(e){return REPORT_URL;}};
-const APP_VER='2026-12-16';
+const APP_VER='2026-12-28';
 let lastScanCtx=null;
 function rememberScan(best,raw,gear){
  let img='';
  try{
   const r=best?.tipRect;let x=0,y=0,w=shot.width,h=shot.height;
   if(r){x=Math.max(0,Math.floor(r.x));y=Math.max(0,Math.floor(r.y));w=Math.min(shot.width-x,Math.ceil(r.w));h=Math.min(shot.height-y,Math.ceil(r.h));}
-  if(w>20&&h>20){const k=Math.min(1,1400/Math.max(w,h)),c=el('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(shot,x,y,w,h,0,0,c.width,c.height);img=c.toDataURL('image/jpeg',.88);
+  if(w>20&&h>20){const k=Math.min(1,1400/Math.max(w,h)),c=el('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(shot,x,y,w,h,0,0,c.width,c.height);
+   // 소켓 색 문제를 화면 그대로 다시 보려고 작은 툴팁은 무손실 PNG로 (JPEG는 보석 색이 번져 앱이 본 것과 달라짐). 크면 예전처럼 JPEG
+   if(k===1){const png=c.toDataURL('image/png');if(png.length<=420000)img=png;}
+   if(!img)img=c.toDataURL('image/jpeg',.88);
    // 신고 사진은 약 300KB(글자 수 42만) 이하로: 넘으면 화질을 낮추고, 그래도 크면 크기를 줄임 (받는 쪽 제한 60만 자)
    for(let q=.8,i=0;img.length>420000&&i<6;i++,q=Math.max(.6,q-.1)){if(q<=.6){const c2=el('canvas');c2.width=Math.round(c.width*.8);c2.height=Math.round(c.height*.8);c2.getContext('2d').drawImage(c,0,0,c2.width,c2.height);c.width=c2.width;c.height=c2.height;c.getContext('2d').drawImage(c2,0,0);}img=c.toDataURL('image/jpeg',q);}
   }
