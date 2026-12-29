@@ -258,7 +258,7 @@ main:not([data-tab=hunt])>#huntView{display:none}
 #hlTable th{position:sticky;top:0;background:var(--paper);text-align:left;font-size:12px;color:var(--muted);font-weight:600}#hlTable th .ic{width:17px;height:17px;vertical-align:-4px;margin-right:4px}
 #hlTable :is(th,td){padding:7px 10px 7px 0;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}#hlTable td small{display:block;font-size:11.5px;font-weight:400;color:var(--muted)}
 #hlTable .hl-sum td{background:#fbf3e6;font-weight:700}#hlTable :is(th,td):first-child{padding-left:8px}#hlTable td.memo{white-space:normal;min-width:80px}
-#hlTable button{padding:2px 9px;font-size:12px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#hlTable button{padding:2px 9px;font-size:12px}#hlTable button+button{margin-left:5px}#hlTable .hl-edit td{background:#fbf3e6;vertical-align:middle}#hlTable .hl-edit input{width:100%;min-width:58px;padding:3px 6px;font-size:13px}#hlTable .hl-edit input:is([data-k=meso],[data-k=memo]){min-width:110px}#hlTable .hl-edit input[aria-invalid=true]{border-color:#b4322a}#hlTable .hl-err td{background:#fbf3e6;color:#b4322a;font-weight:600;white-space:normal}#hlTable tr:has(+.hl-err) td{border-bottom:0}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #alPick{margin-top:12px}
 #alPickBox{overflow:auto;max-height:460px;border:1px solid var(--line2);border-radius:8px;background:#222}
 #alPickBox>div{position:relative;width:max-content}
@@ -430,7 +430,7 @@ main:not([data-tab=hunt])>#huntView{display:none}
 <div class="row" style="margin-top:12px"><button type="submit" class="primary">기록 저장</button><span id="hlMsg" class="compact" role="status"></span></div>
 </form>
 <p id="hlEmpty" class="compact muted" style="margin:14px 0 0">기록을 저장하면 시간당 획득량을 계산해서 여기에 모아요. 기록은 이 브라우저에만 저장돼요.</p>
-<div class="hl-scroll" id="hlTable" hidden><table><thead><tr><th>저장한 때</th><th>시간</th><th><svg class="ic" aria-hidden="true"><use href="#ic-kill"/></svg>마릿수</th><th><svg class="ic" aria-hidden="true"><use href="#ic-cry"/></svg>크리스탈</th><th><svg class="ic" aria-hidden="true"><use href="#ic-map"/></svg>마패조각</th><th><svg class="ic" aria-hidden="true"><use href="#ic-sil"/></svg>실버티켓</th><th><svg class="ic" aria-hidden="true"><use href="#ic-gold"/></svg>골드티켓</th><th>메소</th><th>경험치</th><th>메모</th><th><span class="sr">삭제</span></th></tr></thead><tbody id="hlSum" class="hl-sum"></tbody><tbody id="hlRows"></tbody></table></div>
+<div class="hl-scroll" id="hlTable" hidden><table><thead><tr><th>저장한 때</th><th>시간</th><th><svg class="ic" aria-hidden="true"><use href="#ic-kill"/></svg>마릿수</th><th><svg class="ic" aria-hidden="true"><use href="#ic-cry"/></svg>크리스탈</th><th><svg class="ic" aria-hidden="true"><use href="#ic-map"/></svg>마패조각</th><th><svg class="ic" aria-hidden="true"><use href="#ic-sil"/></svg>실버티켓</th><th><svg class="ic" aria-hidden="true"><use href="#ic-gold"/></svg>골드티켓</th><th>메소</th><th>경험치</th><th>메모</th><th><span class="sr">수정·삭제</span></th></tr></thead><tbody id="hlSum" class="hl-sum"></tbody><tbody id="hlRows"></tbody></table></div>
 </section>
 <section class="card hunt-wide" aria-labelledby="hsTitle">
 <h2 id="hsTitle">알림 설정</h2>
@@ -2734,16 +2734,49 @@ const HUNT=(()=>{
   return {t:Date.now(),min:Math.round(min),q,meso:m1==null?null:m1-m0,exp,memo:v('memo').slice(0,40),end:m1??v('m0'),e1:v('e1')||v('e0')};
  }
  const pct=n=>(Math.round(n*1000)/1000)+'%';
+ /* 저장한 기록 고치기: 표의 그 줄이 입력 칸으로 바뀜. 고치는 도중 표가 다시 그려져도 적던 값은 edit에 남음 */
+ let edit=null; // {l:고치는 기록, v:적고 있는 값, err, k:틀린 칸}
+ const EDIT=[['min','시간'],['kill','마릿수'],['cry','크리스탈'],['map','마패조각'],['sil','실버티켓'],['gold','골드티켓'],['meso','메소'],['exp','경험치'],['memo','메모']];
+ function startEdit(l){
+  const v={min:String(l.min),meso:l.meso==null?'':l.meso.toLocaleString('en-US'),exp:l.exp==null?'':String(Math.round(l.exp*1000)/1000),memo:l.memo||''};
+  for(const [k] of ITEMS)v[k]=l.q?.[k]==null?'':l.q[k].toLocaleString('en-US');
+  edit={l,v};renderLog();$('hlRows').querySelector('.hl-edit input[data-k=kill]').select();
+ }
+ function endEdit(){const i=logs.indexOf(edit.l);edit=null;renderLog();$('hlRows').rows[i]?.querySelector('button')?.focus();}
+ function saveEdit(){
+  const {l,v}=edit,q={},bad=(k,m)=>{edit.err=m;edit.k=k;renderLog();$('hlRows').querySelector('.hl-edit input[data-k='+k+']').focus();};
+  const min=+v.min.trim();if(!v.min.trim()||!(min>=1&&min<=1440))return bad('min','사냥한 시간을 1~1440분으로 적어 주세요.');
+  for(const [k] of ITEMS){const s=v[k].replace(/[,\s]/g,'');if(!s)continue;if(!/^\d{1,12}$/.test(s))return bad(k,'개수는 0 이상의 숫자로만 적어 주세요.');q[k]=+s;}
+  const meso=v.meso.trim()?parseMeso(v.meso):null;if(v.meso.trim()&&meso==null)return bad('meso','얻은 메소를 숫자로 적어 주세요. 예: 3억 2000만');
+  const e=v.exp.replace(/[%\s]/g,''),exp=e?+e:null;if(e&&!(exp>=0&&exp<=100))return bad('exp','얻은 경험치는 0~100 사이로 적어 주세요.');
+  if(!Object.keys(q).length&&meso==null&&exp==null)return bad('kill','기록할 값을 하나 이상 적어 주세요.');
+  const old={...l};Object.assign(l,{min:Math.round(min),q,meso,exp,memo:v.memo.trim().slice(0,40)});
+  if(!saveLog()){for(const k in l)delete l[k];Object.assign(l,old);return bad('kill','브라우저에 저장하지 못했어요. 고치기 전 기록은 그대로 있어요.');}
+  endEdit();
+ }
+ function editRows(when){
+  const tr=el('tr','','hl-edit');tr.append(el('td',when));
+  for(const [k,name] of EDIT){const td=el('td'),i=el('input');i.dataset.k=k;i.value=edit.v[k];i.autocomplete='off';i.setAttribute('aria-label',L(name));if(k==='memo')i.maxLength=40;else if(k!=='meso')i.inputMode=k==='exp'?'decimal':'numeric';
+   if(edit.k===k)i.setAttribute('aria-invalid','true');
+   i.oninput=()=>{edit.v[k]=i.value;i.removeAttribute('aria-invalid');};
+   i.onkeydown=e=>{if(e.isComposing)return;if(e.key==='Enter'){e.preventDefault();saveEdit();}else if(e.key==='Escape')endEdit();};td.append(i);tr.append(td);}
+  const td=el('td'),s=el('button','저장','primary'),c=el('button','취소');s.type=c.type='button';s.onclick=saveEdit;c.onclick=endEdit;td.append(s,c);tr.append(td);
+  if(!edit.err)return [tr];
+  const m=el('tr','','hl-err'),x=el('td',edit.err);x.colSpan=11;x.setAttribute('role','alert');m.append(x);return [tr,m];
+ }
  function renderLog(){
   const num=n=>n.toLocaleString('en-US'),per=(n,min,f)=>f(n/min*60);
   // 큰 글씨 = 얻은 양, 작은 글씨 = 시간당
   const cell=(n,min,f)=>{const td=el('td',n==null?'–':f(n));if(n!=null)td.append(el('small','시간당 '+per(n,min,f)));return td;};
   const dec=n=>num(n>=100?Math.round(n):Math.round(n*10)/10);
   const line=(first,l)=>{const tr=el('tr');tr.append(el('td',first),el('td',l.min+'분'));for(const [k] of ITEMS)tr.append(cell(l.q?.[k],l.mins?.[k]||l.min,dec));tr.append(cell(l.meso,l.mins?.meso||l.min,fmtMeso),cell(l.exp,l.mins?.exp||l.min,pct));return tr;};
-  $('hlRows').replaceChildren(...logs.map(l=>{
-   const tr=line(new Date(l.t).toLocaleString(EN()?'en-US':'ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),l);
+  $('hlRows').replaceChildren(...logs.flatMap(l=>{
+   const when=new Date(l.t).toLocaleString(EN()?'en-US':'ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+   if(edit?.l===l)return editRows(when);
+   const tr=line(when,l);
    const m=el('td',l.memo||'','memo');m.dataset.noi18n='';
-   const x=el('td'),b=el('button','삭제');b.type='button';b.onclick=()=>{if(!confirm('이 기록을 지울까요?'))return;logs=logs.filter(v=>v!==l);saveLog();renderLog();};x.append(b);tr.append(m,x);return tr;}));
+   const x=el('td'),b=el('button','삭제');b.type='button';b.onclick=()=>{if(!confirm('이 기록을 지울까요?'))return;logs=logs.filter(v=>v!==l);saveLog();renderLog();};
+   const ed=el('button','수정');ed.type='button';ed.onclick=()=>startEdit(l);x.append(ed,b);tr.append(m,x);return tr;}));
   // 합계의 시간당 값은 그 항목을 적은 기록의 시간만으로 나눔 (안 적은 기록 때문에 낮아지지 않게)
   const sum=(name,since)=>{const a=logs.filter(l=>l.t>=since),o={min:a.reduce((s,l)=>s+l.min,0),q:{},mins:{}};
    const add=(k,get,put)=>{const r=a.filter(l=>get(l)!=null);if(r.length){put(r.reduce((s,l)=>s+get(l),0));o.mins[k]=r.reduce((s,l)=>s+l.min,0);}};
@@ -2891,6 +2924,7 @@ const shortSeq=s=>[...s].map(c=>SHORT[c]||c).join('+');
 
 /* 통째 문장 */
 const EX={
+'수정·삭제':'Edit or delete','얻은 메소를 숫자로 적어 주세요. 예: 3억 2000만':'Enter the meso you earned as a number, e.g. 320m','얻은 경험치는 0~100 사이로 적어 주세요.':'EXP gained must be between 0 and 100.','브라우저에 저장하지 못했어요. 고치기 전 기록은 그대로 있어요.':'Could not save in this browser. The original record is unchanged.',
 '건너뛰기':'Skip','마패':'Mapae','실버':'Silver','골드':'Gold','재획 기록':'Log this run','얻은 개수를 적어 주세요':'Enter what you got','저장':'Save',
 '엣지에서 열기':'Open in Edge','유튜브 PIP와 같이 띄우려면 도움기는 엣지에서 열고, 유튜브는 이 브라우저에서 보세요.':'To use it alongside YouTube picture-in-picture, open this helper in Edge and keep YouTube in this browser.',
 '마릿수':'Kills','크리스탈':'Quanah Crystals','마패조각':'Mapae Fragments','실버티켓':'Silver Entry Pass','골드티켓':'Gold Entry Pass','1개짜리':'×1','10개짜리':'×10','100개짜리':'×100',
