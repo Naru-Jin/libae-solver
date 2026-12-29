@@ -2456,6 +2456,7 @@ const HUNT=(()=>{
  let raw={};try{raw=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
  const st={every:num(raw.every,5,3600,120),v:2,min:raw.v===2||raw.min!==120?num(raw.min,1,1440,30):30,link:raw.link!==false,vol:num(raw.vol,0,100,80),noti:!!raw.noti,
   c:{end:+raw.c?.end||0,left:raw.c?.left??null,n:+raw.c?.n||0},m:{end:+raw.m?.end||0,left:raw.m?.left??null,done:!!raw.m?.done,soon:!!raw.m?.soon},
+  rec:num(raw.rec,1,1440,0), // 끝났지만 아직 기록하지 않은 재획의 시간(분). 미니 창에 기록 칸을 띄움
   icon:raw.icon?.img&&raw.icon.w>0&&raw.icon.h>0?raw.icon:null};
  // 관아 재획이 30분이라 기본값도 30분. 예전 기본값(120분)으로 저장된 것은 한 번만 30분으로 바꿈
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));return true;}catch(e){return false;}};
@@ -2503,7 +2504,7 @@ const HUNT=(()=>{
  function checkTimers(silent){
   const now=Date.now(),{c,m}=st;let ch=false;
   if(m.end){
-   if(now>=m.end){const at=m.end;m.end=0;m.left=0;m.done=true;ch=true;
+   if(now>=m.end){const at=m.end;m.end=0;m.left=0;m.done=true;st.rec=st.min;ch=true;
     if(st.link&&c.end){if(silent&&at<now)c.end=Math.max(c.end,at);cReset();}
     if(!silent){play('done');notify('재획 시간이 끝났어요','재획비를 다시 쓰거나 사냥을 마무리하세요.');}}
    else if(!m.soon&&m.end-now<=60000){m.soon=true;ch=true;if(!silent&&mainMs()>60000){play('soon');notify('재획 종료 1분 전이에요','재획비를 준비하세요.');}}
@@ -2545,7 +2546,7 @@ const HUNT=(()=>{
   if(m.end){pause(m,mainMs());if(st.link)cGo(false);}
   else{if(m.done){m.left=null;m.done=m.soon=false;}run(m,mainMs());if(st.link)cGo(true);}
   done();};
- $('hmReset').onclick=()=>{st.m={end:0,left:null,done:false,soon:false};if(st.link)cReset();done();};
+ $('hmReset').onclick=()=>{st.m={end:0,left:null,done:false,soon:false};st.rec=0;if(st.link)cReset();done();};
  for(const [box,vals,unit,set] of [['hcPresets',[60,90,120,180],'초',setEvery],['hmPresets',[30,60,120],'분',setMin]])
   for(const v of vals){const b=el('button',unit==='분'&&v===30?'관아 30분':v+unit);b.type='button';b.dataset.v=v;b.onclick=()=>set(v);$(box).append(b);}
  $('hcEvery').onchange=e=>{setEvery(e.target.value);e.target.value=st.every;};
@@ -2711,7 +2712,7 @@ const HUNT=(()=>{
  // 빈 칸은 null, 숫자가 아니면 NaN
  const count=id=>{const s=$(id).value.replace(/[,\s]/g,'');return s===''?null:/^\d{1,9}$/.test(s)?+s:NaN;};
  const crystals=()=>{const v=CRY.map(([,id])=>count(id));return v.every(n=>n===null)?null:v.reduce((s,n,i)=>s+(n||0)*CRY[i][2],0);};
- function readLog(){
+ function readLog(mins){
   const v=k=>$(F[k]).value.trim(),err=(k,m)=>({err:m,k});
   const q={};
   for(const k of ['kill','c1','c10','c100','map','sil','gold'])if(Number.isNaN(count(F[k])))return err(k,'개수는 0 이상의 숫자로만 적어 주세요.');
@@ -2723,7 +2724,7 @@ const HUNT=(()=>{
    if(m1==null)return err('m1','끝 메소를 숫자로 적어 주세요. 예: 15억 200만');
    if(m1<m0)return err('m1','끝 메소가 시작 메소보다 적어요. 사냥 중에 쓴 메소는 끝 메소에 더해 주세요.');}
   if(!Object.keys(q).length&&m1==null&&!v('e1'))return err('kill','기록할 값을 하나 이상 적어 주세요.');
-  const min=v('min')?+v('min'):spent();
+  const min=v('min')?+v('min'):mins||spent();
   if(!(min>=1&&min<=1440))return err('min','사냥한 시간을 1~1440분으로 적어 주세요.');
   let exp=null;
   if(v('e1')){const a=v('e0')===''?NaN:+v('e0'),b=v('e1')===''?NaN:+v('e1');
@@ -2753,47 +2754,75 @@ const HUNT=(()=>{
   $('hlTable').hidden=!logs.length;$('hlEmpty').hidden=!!logs.length;
  }
  const showCry=()=>{const n=crystals();$('hlCrySum').textContent=n?'합계 '+n.toLocaleString('en-US')+'개':'';};
- for(const [k,id] of Object.entries(F)){$(id).value=draft[k]??'';$(id).oninput=()=>{draft[k]=$(id).value;saveLog();$(id).removeAttribute('aria-invalid');$('hlMsg').textContent='';showCry();};}
+ for(const [k,id] of Object.entries(F)){$(id).value=draft[k]??'';$(id).oninput=()=>{draft[k]=$(id).value;saveLog();$(id).removeAttribute('aria-invalid');$('hlMsg').textContent='';showCry();renderMini();};}
  $('hlMore').open=!!(draft.m0||draft.m1||draft.e0||draft.e1);showCry();
- $('hlForm').onsubmit=e=>{
-  e.preventDefault();const l=readLog();
-  if(l.err){if($(F[l.k]).closest('#hlMore'))$('hlMore').open=true;$('hlMsg').textContent=l.err;$(F[l.k]).setAttribute('aria-invalid','true');$(F[l.k]).focus();return;}
+ // 저장하고 {ok,msg,k}를 돌려줌. mins: 사냥한 시간을 비웠을 때 쓸 시간 (없으면 재획 타이머가 지난 시간)
+ function submitLog(mins){
+  const l=readLog(mins),F$=k=>$(F[k]);
+  if(l.err){if(F$(l.k).closest('#hlMore'))$('hlMore').open=true;$('hlMsg').textContent=l.err;F$(l.k).setAttribute('aria-invalid','true');return {ok:false,msg:l.err,k:l.k};}
   const {end,e1,...rec}=l;logs.unshift(rec);logs=logs.slice(0,500);
   // 다음 사냥은 이번 끝 값에서 이어지므로 시작 칸에 옮겨 둠
   draft={m0:end.toLocaleString('en-US'),e0:e1,memo:rec.memo};for(const [k,id] of Object.entries(F))$(id).value=draft[k]??'';
-  $('hlMsg').textContent=!saveLog()?'브라우저에 저장하지 못했어요. 새로고침하면 이 기록이 사라져요.':l.meso!=null||l.exp!=null?'저장했어요. 끝 값은 다음 사냥의 시작 값으로 옮겨 뒀어요.':'저장했어요.';showCry();renderLog();
- };
+  const kept=saveLog();
+  $('hlMsg').textContent=!kept?'브라우저에 저장하지 못했어요. 새로고침하면 이 기록이 사라져요.':l.meso!=null||l.exp!=null?'저장했어요. 끝 값은 다음 사냥의 시작 값으로 옮겨 뒀어요.':'저장했어요.';showCry();renderLog();
+  st.rec=0;save();renderMini();return {ok:true,msg:kept?'저장했어요.':'브라우저에 저장하지 못했어요. 새로고침하면 이 기록이 사라져요.'};
+ }
+ $('hlForm').onsubmit=e=>{e.preventDefault();const o=submitLog();if(!o.ok)$(F[o.k]).focus();};
 
  /* ---- 미니 창: 항상 위에 뜨는 작은 창 (크롬·엣지 기본 기능, 설치 없음) ---- */
  let mini=null;
- const MINI_CSS='*{box-sizing:border-box}body{margin:0;padding:12px 14px;background:#fffdf8;color:#23201b;font:14px/1.4 "Malgun Gothic",system-ui,sans-serif;word-break:keep-all}'
+ const MINI_ROWS=[[['kill','마릿수','ic-kill'],['map','마패','ic-map'],['sil','실버','ic-sil'],['gold','골드','ic-gold']],[['c1','1개짜리','ic-cry'],['c10','10개짜리','ic-cry'],['c100','100개짜리','ic-cry']]];
+ const MINI_CSS='*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;flex-direction:column;padding:12px 14px;background:#fffdf8;color:#23201b;font:14px/1.4 "Malgun Gothic",system-ui,sans-serif;word-break:keep-all}'
   +'.t{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.t span{font-size:12px;color:#746d61}.t b{display:block;font-size:30px;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}'
   +'b[data-s=paused],b[data-s=idle]{color:#746d61}b[data-s=done]{color:#b4322a}'
   +'#a{margin:8px 0;font-weight:700}#a[data-s=on]{color:#1f7a45}#a[data-s=gone]{color:#b4322a}'
   +'.r{display:flex;gap:6px;flex-wrap:wrap}button{font:inherit;font-weight:600;color:#23201b;background:#fff;border:1px solid #d4ccbb;border-radius:7px;padding:5px 10px;cursor:pointer}button:disabled{color:#a9a194;cursor:default}button:focus-visible{outline:2px solid #d9631c;outline-offset:2px}[hidden]{display:none!important}'
-  +'body.alarm{background:#b4322a;color:#fff}body.alarm :is(.t span,.t b,#a){color:#fff}';
+  +'body.rec{padding:9px 12px}.rec #a{margin:0 0 6px}.rec #a,.rec .r{order:-1}.rec .r{margin-bottom:6px}.rec .t{margin-bottom:4px}.rec .t>div{display:flex;gap:6px;align-items:baseline}.rec .t b{font-size:16px}'
+  +'.f{display:flex;gap:6px;margin-bottom:6px}.f label{flex:1;min-width:0;font-size:12px;white-space:nowrap}.f svg{width:16px;height:16px;vertical-align:-3px;margin-right:2px}'
+  +'input{display:block;width:100%;font:inherit;font-size:14px;color:#23201b;background:#fff;border:1px solid #d4ccbb;border-radius:6px;padding:2px 6px}input:focus{outline:2px solid #d9631c;outline-offset:0}input[aria-invalid=true]{border-color:#b4322a}'
+  +'.s{display:flex;gap:6px;align-items:center}.s span,#ok{flex:1;min-width:0;font-size:12px;line-height:1.25;color:#746d61}#ok{align-self:center}.s span[data-s=bad]{color:#b4322a}.s .p{background:#d9631c;border-color:#d9631c;color:#fff}'
+  +'body.alarm .f label,body.alarm .s span{color:#fff}body.alarm{background:#b4322a;color:#fff}body.alarm :is(.t span,.t b,#a){color:#fff}';
  function renderMini(){
   if(!mini)return;const q=i=>mini.document.getElementById(i),put=(i,v)=>{const e=q(i);if(e.textContent!==v)e.textContent=v;};
   for(const [i,s] of [['c','hcTime'],['m','hmTime']]){put(i,$(s).textContent);q(i).dataset.s=$(s).dataset.s;}
   put('a',L($('alState').textContent));q('a').dataset.s=$('alState').dataset.s;
   put('go',L($('hmGo').textContent));q('now').disabled=$('hcNow').disabled;q('ack').hidden=!siren;q('go').hidden=!!siren;
-  mini.document.body.classList.toggle('alarm',!!siren);
+  // 재획이 끝나면 기록 칸을 띄움. 돌고 있는 타이머와 알레리아 경고는 함께 보임
+  const rec=st.rec>0,b=mini.document.body;b.classList.toggle('alarm',!!siren);b.classList.toggle('rec',rec);
+  q('f').hidden=!rec;q('t').hidden=rec&&!st.c.end&&!st.m.end;q('a').hidden=q('r').hidden=rec&&!siren;q('now').hidden=rec;if(rec)q('go').hidden=true;
+  if(rec)for(const [k] of MINI_ROWS.flat()){const e=q('f-'+k),v=$(F[k]).value;if(e.value!==v)e.value=v;}
  }
  async function openMini(){
   wake();
   if(mini){mini.close();return;}
   try{
-   const w=await documentPictureInPicture.requestWindow({width:290,height:165}),d=w.document;
+   const w=await documentPictureInPicture.requestWindow({width:300,height:180}),d=w.document;
    d.documentElement.lang=window.UI_LANG==='en'?'en':'ko';d.title=L('사냥터 도움기');
    const css=d.createElement('style');css.textContent=MINI_CSS;d.head.append(css);
    const mk=(tag,id,txt,to)=>{const e=d.createElement(tag);if(id)e.id=id;if(txt)e.textContent=L(txt);if(tag==='button')e.type='button';to.append(e);return e;};
-   const t=mk('div','','',d.body);t.className='t';
+   if(st.rec&&!st.m.done)st.rec=0; // 다음 재획을 이미 시작했으면 지난 기록 칸은 띄우지 않음
+   const t=mk('div','t','',d.body);t.className='t';
    for(const [id,name] of [['c','회수'],['m','재획']]){const x=mk('div','','',t);mk('span','',name,x);mk('b',id,'',x);}
    mk('div','a','',d.body).setAttribute('role','status');
-   const r=mk('div','','',d.body);r.className='r';
+   const f=mk('form','f','',d.body);f.noValidate=true;f.setAttribute('aria-label',L('재획 기록'));
+   for(const row of MINI_ROWS){const x=mk('div','','',f);x.className='f';
+    for(const [k,name,ic] of row){
+     const lb=mk('label','','',x),g=d.createElementNS('http://www.w3.org/2000/svg','svg');g.setAttribute('viewBox','0 0 24 24');g.setAttribute('aria-hidden','true');
+     for(const n of $(ic).childNodes)g.append(d.importNode(n,true));lb.append(g,L(name));
+     const i=mk('input','f-'+k,'',lb);i.inputMode='numeric';i.autocomplete='off';i.placeholder='0';if(ic==='ic-cry')i.setAttribute('aria-label',L('크리스탈')+' '+L(name));
+     i.oninput=()=>{i.removeAttribute('aria-invalid');say('얻은 개수를 적어 주세요');$(F[k]).value=i.value;$(F[k]).oninput();};}}
+   const s=mk('div','','',f);s.className='s';const note=mk('span','fm','',s);note.setAttribute('role','status');
+   const say=(m,bad)=>{note.textContent=L(m);note.dataset.s=bad?'bad':'';};say('얻은 개수를 적어 주세요');
+   mk('button','skip','건너뛰기',s).onclick=()=>{st.rec=0;save();renderMini();};
+   const sv=mk('button','sv','저장',s);sv.type='submit';sv.className='p';
+   f.onsubmit=e=>{e.preventDefault();const o=submitLog(st.rec);
+    if(!o.ok){say(o.msg,true);const i=d.getElementById('f-'+o.k);if(i){i.setAttribute('aria-invalid','true');i.focus();}return;}
+    say('얻은 개수를 적어 주세요');okMsg.textContent=L(o.msg);w.setTimeout(()=>{okMsg.textContent='';},5000);};
+   const r=mk('div','r','',d.body);r.className='r';
    mk('button','ack','경고 끄기',r).onclick=()=>$('huntAck').click();
    mk('button','now','지금 회수했어요',r).onclick=()=>$('hcNow').click();
    mk('button','go','시작',r).onclick=()=>$('hmGo').click();
+   const okMsg=mk('span','ok','',r);okMsg.setAttribute('role','status');
    mini=w;$('miniBtn').textContent='미니 창 닫기';
    w.addEventListener('pagehide',()=>{mini=null;$('miniBtn').textContent='미니 창 띄우기';});
    renderMini();
@@ -2862,6 +2891,7 @@ const shortSeq=s=>[...s].map(c=>SHORT[c]||c).join('+');
 
 /* 통째 문장 */
 const EX={
+'건너뛰기':'Skip','마패':'Mapae','실버':'Silver','골드':'Gold','재획 기록':'Log this run','얻은 개수를 적어 주세요':'Enter what you got','저장':'Save',
 '엣지에서 열기':'Open in Edge','유튜브 PIP와 같이 띄우려면 도움기는 엣지에서 열고, 유튜브는 이 브라우저에서 보세요.':'To use it alongside YouTube picture-in-picture, open this helper in Edge and keep YouTube in this browser.',
 '마릿수':'Kills','크리스탈':'Quanah Crystals','마패조각':'Mapae Fragments','실버티켓':'Silver Entry Pass','골드티켓':'Gold Entry Pass','1개짜리':'×1','10개짜리':'×10','100개짜리':'×100',
 '메소·경험치도 기록하기 (선택)':'Also log meso and EXP (optional)','시작 경험치 %':'Start EXP %','끝 경험치 %':'End EXP %','오늘 합계':'Today','최근 7일 합계':'Last 7 days','저장했어요.':'Saved.','개수는 0 이상의 숫자로만 적어 주세요.':'Enter counts as whole numbers, 0 or more.','기록할 값을 하나 이상 적어 주세요.':'Enter at least one value to log.',
