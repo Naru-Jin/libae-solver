@@ -265,7 +265,7 @@ main:not([data-tab=hunt])>#huntView{display:none}
 #alPickCanvas{display:block;cursor:crosshair;image-rendering:pixelated;touch-action:none}
 #alPickSel{position:absolute;border:2px solid #ffd23e;box-shadow:0 0 0 1px #000;pointer-events:none}
 #huntAlarm{position:fixed;inset:0 0 auto 0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 18px;padding:16px;background:#b4322a;color:#fff}
-#huntAlarm[hidden]{display:none}
+#huntAlarm[hidden],#edgeRow[hidden]{display:none}
 #huntAlarm strong{font-size:21px}
 
 @media(max-width:860px){.hunt-grid{grid-template-columns:minmax(0,1fr)}}
@@ -373,7 +373,7 @@ main:not([data-tab=hunt])>#huntView{display:none}
 </div>
 <div id="huntView" role="tabpanel" aria-labelledby="tabHunt">
 <div class="hunt-head"><h1>사냥터 도움기</h1><p class="lead" style="margin:0">알레리아의 영약이 꺼지면 알려주고, 재획과 회수 시간을 재고, 수익을 기록해요.</p><div class="row" style="margin-top:14px"><button type="button" id="miniBtn">미니 창 띄우기</button><span id="miniMsg" class="compact muted" role="status">게임 위에 남은 시간과 알레리아 상태를 작은 창으로 띄워요.</span></div>
-<form id="ytForm" class="row" style="margin-top:8px" novalidate><label class="compact">유튜브 주소 <input id="ytUrl" autocomplete="off" placeholder="https://www.youtube.com/watch?v=…" style="width:300px"></label><button type="submit" id="ytBtn">영상과 함께 띄우기</button><span id="ytMsg" class="compact muted" role="status">이 버튼을 누를 때만 유튜브에 연결돼요.</span></form></div>
+<div class="row" id="edgeRow" style="margin-top:8px" hidden><button type="button" id="edgeBtn">엣지에서 열기</button><span class="compact muted">유튜브 PIP와 같이 띄우려면 도움기는 엣지에서 열고, 유튜브는 이 브라우저에서 보세요.</span></div></div>
 <div class="hunt-grid">
 <section class="card" aria-labelledby="hcTitle">
 <h2 id="hcTitle">회수 타이머</h2>
@@ -2771,7 +2771,6 @@ const HUNT=(()=>{
   +'b[data-s=paused],b[data-s=idle]{color:#746d61}b[data-s=done]{color:#b4322a}'
   +'#a{margin:8px 0;font-weight:700}#a[data-s=on]{color:#1f7a45}#a[data-s=gone]{color:#b4322a}'
   +'.r{display:flex;gap:6px;flex-wrap:wrap}button{font:inherit;font-weight:600;color:#23201b;background:#fff;border:1px solid #d4ccbb;border-radius:7px;padding:5px 10px;cursor:pointer}button:disabled{color:#a9a194;cursor:default}button:focus-visible{outline:2px solid #d9631c;outline-offset:2px}[hidden]{display:none!important}'
-  +'body.yt{height:100vh;display:flex;flex-direction:column}#yt{flex:1;min-height:0;width:calc(100% + 28px);margin:-12px -14px 10px;border:0;background:#000}'
   +'body.alarm{background:#b4322a;color:#fff}body.alarm :is(.t span,.t b,#a){color:#fff}';
  function renderMini(){
   if(!mini)return;const q=i=>mini.document.getElementById(i),put=(i,v)=>{const e=q(i);if(e.textContent!==v)e.textContent=v;};
@@ -2780,26 +2779,14 @@ const HUNT=(()=>{
   put('go',L($('hmGo').textContent));q('now').disabled=$('hcNow').disabled;q('ack').hidden=!siren;q('go').hidden=!!siren;
   mini.document.body.classList.toggle('alarm',!!siren);
  }
- // 유튜브 주소 → 영상·재생목록. 유튜브 주소가 아니면 null (시작 시각을 넘기면 재생이 멈추는 경우가 있어 쓰지 않음)
- function parseYt(s){
-  s=String(s).trim();if(/^[\w-]{11}$/.test(s))return {v:s,list:''};
-  let u;try{u=new URL(/^https?:/i.test(s)?s:'https://'+s);}catch(e){return null;}
-  const host=u.hostname.replace(/^(www|m|music)\./,'');if(!['youtube.com','youtu.be','youtube-nocookie.com'].includes(host))return null;
-  const v=host==='youtu.be'?u.pathname.split('/')[1]:u.searchParams.get('v')||(u.pathname.match(/^\/(?:embed|shorts|live|v)\/([\w-]+)/)||[])[1]||'';
-  const list=u.searchParams.get('list')||'';
-  const r={v:/^[\w-]{11}$/.test(v)?v:'',list:/^[\w-]{10,64}$/.test(list)?list:''};
-  return r.v||r.list?r:null;
- }
- async function openMini(yt){
+ async function openMini(){
   wake();
-  if(mini&&!yt){mini.close();return;}
+  if(mini){mini.close();return;}
   try{
-   const w=await documentPictureInPicture.requestWindow(yt?{width:420,height:390}:{width:290,height:165}),d=w.document;
+   const w=await documentPictureInPicture.requestWindow({width:290,height:165}),d=w.document;
    d.documentElement.lang=window.UI_LANG==='en'?'en':'ko';d.title=L('사냥터 도움기');
    const css=d.createElement('style');css.textContent=MINI_CSS;d.head.append(css);
    const mk=(tag,id,txt,to)=>{const e=d.createElement(tag);if(id)e.id=id;if(txt)e.textContent=L(txt);if(tag==='button')e.type='button';to.append(e);return e;};
-   if(yt){const f=d.createElement('iframe'),p=new URLSearchParams();for(const k of ['v','list'])if(yt[k])p.set(k,yt[k]);
-    f.id='yt';f.title='YouTube';f.allow='autoplay; encrypted-media; fullscreen';f.src=new URL('yt.html?'+p,location.href).href;d.body.classList.add('yt');d.body.append(f);}
    const t=mk('div','','',d.body);t.className='t';
    for(const [id,name] of [['c','회수'],['m','재획']]){const x=mk('div','','',t);mk('span','',name,x);mk('b',id,'',x);}
    mk('div','a','',d.body).setAttribute('role','status');
@@ -2808,19 +2795,15 @@ const HUNT=(()=>{
    mk('button','now','지금 회수했어요',r).onclick=()=>$('hcNow').click();
    mk('button','go','시작',r).onclick=()=>$('hmGo').click();
    mini=w;$('miniBtn').textContent='미니 창 닫기';
-   w.addEventListener('pagehide',()=>{if(mini!==w)return;mini=null;$('miniBtn').textContent='미니 창 띄우기';});
+   w.addEventListener('pagehide',()=>{mini=null;$('miniBtn').textContent='미니 창 띄우기';});
    renderMini();
   }catch(e){$('miniMsg').textContent='미니 창을 띄우지 못했어요. 버튼을 다시 눌러 주세요.';}
  }
- if('documentPictureInPicture' in window){$('miniBtn').onclick=()=>openMini();
- try{$('ytUrl').value=localStorage.getItem('libae-yt')||'';}catch(e){}
- $('ytForm').onsubmit=e=>{e.preventDefault();const y=parseYt($('ytUrl').value);
-  if(!y){$('ytMsg').textContent='유튜브 영상 주소를 붙여 넣어 주세요.';$('ytUrl').focus();return;}
-  if(location.protocol==='file:'){$('ytMsg').textContent='유튜브는 사이트에서만 재생돼요. PC 파일로 열면 재생되지 않아요.';return;}
-  try{localStorage.setItem('libae-yt',$('ytUrl').value.trim());}catch(x){}
-  $('ytMsg').textContent='미니 창에서 ▶를 한 번 눌러 주세요. 재생이 안 되면 다른 사이트에서 재생을 막아 둔 영상일 수 있어요.';openMini(y);};
- }
- else{$('miniBtn').disabled=$('ytBtn').disabled=true;$('miniMsg').textContent='이 브라우저는 미니 창을 지원하지 않아요. 최신 크롬이나 엣지에서 열어 주세요.';}
+ // 항상 위에 뜨는 창은 브라우저마다 하나뿐이라, 유튜브 PIP와 같이 쓰려면 도움기를 다른 브라우저(윈도우 기본 엣지)에서 열어야 함
+ $('edgeRow').hidden=!/Windows/.test(navigator.userAgent)||/Edg\//.test(navigator.userAgent);
+ $('edgeBtn').onclick=()=>{const u=location.protocol==='file:'?'https://naru-jin.github.io/libae-solver/':location.origin+location.pathname;location.href='microsoft-edge:'+u+'?lang='+(window.UI_LANG==='en'?'en':'ko')+'#hunt';};
+ if('documentPictureInPicture' in window)$('miniBtn').onclick=openMini;
+ else{$('miniBtn').disabled=true;$('miniMsg').textContent='이 브라우저는 미니 창을 지원하지 않아요. 최신 크롬이나 엣지에서 열어 주세요.';}
 
  /* ---- 시계: 작업 스레드에서 재서 다른 창을 보고 있어도 느려지지 않음. 쓸 때만 켬 ---- */
  let ticker=null,n=0;
@@ -2831,7 +2814,7 @@ const HUNT=(()=>{
   try{const url=URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),250)'],{type:'text/javascript'})),w=new Worker(url);URL.revokeObjectURL(url);w.onmessage=tick;ticker={stop:()=>w.terminate()};}
   catch(e){const id=setInterval(tick,250);ticker={stop:()=>clearInterval(id)};}
  }
- const api={testFrame:null,st,play,register,grab,detect,makeTpl,match,quick,locate,checkTimers,start,stop,parseMeso,fmtMeso,parseYt,
+ const api={testFrame:null,st,play,register,grab,detect,makeTpl,match,quick,locate,checkTimers,start,stop,parseMeso,fmtMeso,
   get mini(){return mini;},
   get info(){return {state,score,miss,pos,watching,siren};},
   onShare(on,failed){shareErr=!!failed;if(on)start();else{if(watching)stop();$('alPick').hidden=true;}renderAl();}};
@@ -2879,7 +2862,7 @@ const shortSeq=s=>[...s].map(c=>SHORT[c]||c).join('+');
 
 /* 통째 문장 */
 const EX={
-'유튜브 주소':'YouTube link','영상과 함께 띄우기':'Open with video','이 버튼을 누를 때만 유튜브에 연결돼요.':'Connects to YouTube only when you click this button.','유튜브 영상 주소를 붙여 넣어 주세요.':'Paste a YouTube video link.','유튜브는 사이트에서만 재생돼요. PC 파일로 열면 재생되지 않아요.':'YouTube plays only on the website, not from a local file.','미니 창에서 ▶를 한 번 눌러 주세요. 재생이 안 되면 다른 사이트에서 재생을 막아 둔 영상일 수 있어요.':'Click ▶ once in the mini window. If it doesn’t play, the owner may have blocked playback on other sites.',
+'엣지에서 열기':'Open in Edge','유튜브 PIP와 같이 띄우려면 도움기는 엣지에서 열고, 유튜브는 이 브라우저에서 보세요.':'To use it alongside YouTube picture-in-picture, open this helper in Edge and keep YouTube in this browser.',
 '마릿수':'Kills','크리스탈':'Quanah Crystals','마패조각':'Mapae Fragments','실버티켓':'Silver Ticket','골드티켓':'Gold Ticket','1개짜리':'×1','10개짜리':'×10','100개짜리':'×100',
 '메소·경험치도 기록하기 (선택)':'Also log meso and EXP (optional)','시작 경험치 %':'Start EXP %','끝 경험치 %':'End EXP %','오늘 합계':'Today','최근 7일 합계':'Last 7 days','저장했어요.':'Saved.','개수는 0 이상의 숫자로만 적어 주세요.':'Enter counts as whole numbers, 0 or more.','기록할 값을 하나 이상 적어 주세요.':'Enter at least one value to log.',
 '기록을 저장하면 시간당 획득량을 계산해서 여기에 모아요. 기록은 이 브라우저에만 저장돼요.':'Saved entries appear here with hourly rates. They are stored only in this browser.',
